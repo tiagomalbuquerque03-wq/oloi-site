@@ -144,7 +144,9 @@
   <div class="login-box">
     <div class="login-logo">Oloi</div>
     <div class="login-sub">Painel de administração</div>
-    <label for="pw">Senha do admin</label>
+    <label for="email">E-mail da conta Oloi</label>
+    <input type="email" id="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label for="pw">Senha</label>
     <input type="password" id="pw" autocomplete="current-password" autocapitalize="off" spellcheck="false">
     <button class="btn-login" id="btn-login">Entrar</button>
     <div class="login-error" id="login-error"></div>
@@ -289,63 +291,84 @@
   <div class="modal" id="user-modal-inner"></div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
 <script>
-const ADMIN_API = "https://xmopqbowwkrpmpaeybua.supabase.co/functions/v1/admin-api";
+const SUPABASE_URL = "https://xmopqbowwkrpmpaeybua.supabase.co";
+const ADMIN_API = SUPABASE_URL + "/functions/v1/admin-api";
 const ANON = "sb_publishable_Hv8jI08Xjbvgoy9JLUdAJA_aTlLqfg6";
-const STORE = "oloi_roster_key";
 
-let secretKey = null;
+// Login com a conta do app. Só entra quem tem profiles.role = 'admin';
+// quem confere é a admin-api, não esta página.
+const sb = supabase.createClient(SUPABASE_URL, ANON, {
+  auth: { persistSession: true, autoRefreshToken: true, storageKey: "oloi_admin_session" },
+});
+try { localStorage.removeItem("oloi_roster_key"); } catch (e) {} // senha antiga salva
+
 let currentPage = "dashboard";
 let allUsuarios = [];
 
 // ── API HELPER ────────────────────────────────────────────────────
 async function api(action, params) {
   params = params || {};
+  const { data } = await sb.auth.getSession();
+  const token = data.session ? data.session.access_token : null;
+  if (!token) throw new Error("unauthorized");
   const res = await fetch(ADMIN_API, {
     method: "POST",
-    headers: { "Content-Type": "application/json", apikey: ANON },
-    body: JSON.stringify(Object.assign({ secret: secretKey, action: action }, params)),
+    headers: { "Content-Type": "application/json", apikey: ANON, Authorization: "Bearer " + token },
+    body: JSON.stringify(Object.assign({ action: action }, params)),
   });
   if (!res.ok) {
     const body = await res.json().catch(function () { return {}; });
-    throw new Error(body.error || ("HTTP " + res.status));
+    throw new Error(body.error || body.message || ("HTTP " + res.status));
   }
   return res.json();
 }
 
 // ── AUTH ──────────────────────────────────────────────────────────
-async function doLogin(fromStore) {
+async function enterAdmin(fromSession) {
   const errEl = document.getElementById("login-error");
-  errEl.textContent = "";
   try {
     await api("get_stats");
-    try { localStorage.setItem(STORE, secretKey); } catch (e) {}
     document.getElementById("login-screen").style.display = "none";
     document.getElementById("admin-screen").style.display = "block";
     loadPage("dashboard");
   } catch (e) {
-    try { localStorage.removeItem(STORE); } catch (e2) {}
-    errEl.textContent = fromStore ? "A senha salva não vale mais. Digite de novo." : (e.message === "unauthorized" ? "Senha errada." : "Erro de conexão: " + e.message);
+    await sb.auth.signOut().catch(function () {});
+    errEl.textContent =
+      e.message === "forbidden" ? "Essa conta não é admin." :
+      e.message === "unauthorized" ? (fromSession ? "Sessão expirou. Entre de novo." : "Não foi possível entrar.") :
+      "Erro de conexão: " + e.message;
   }
 }
 
-document.getElementById("btn-login").addEventListener("click", function () {
-  const pw = document.getElementById("pw").value.trim();
-  if (!pw) return;
-  secretKey = pw;
-  doLogin(false);
+document.getElementById("btn-login").addEventListener("click", async function () {
+  const errEl = document.getElementById("login-error");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("pw").value;
+  if (!email || !password) return;
+  errEl.textContent = "";
+  this.disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: email, password: password });
+  this.disabled = false;
+  if (error) {
+    errEl.textContent = /invalid/i.test(error.message) ? "E-mail ou senha errados." : "Erro: " + error.message;
+    return;
+  }
+  enterAdmin(false);
 });
-document.getElementById("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("btn-login").click(); });
-document.getElementById("btn-logout").addEventListener("click", function () {
-  try { localStorage.removeItem(STORE); } catch (e) {}
+["email", "pw"].forEach(function (id) {
+  document.getElementById(id).addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("btn-login").click(); });
+});
+document.getElementById("btn-logout").addEventListener("click", async function () {
+  await sb.auth.signOut().catch(function () {});
   location.reload();
 });
 document.getElementById("btn-refresh").addEventListener("click", function () { loadPage(currentPage); });
 
-(function boot() {
-  let saved = null;
-  try { saved = localStorage.getItem(STORE); } catch (e) {}
-  if (saved) { secretKey = saved; doLogin(true); }
+(async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (data.session) enterAdmin(true);
 })();
 
 // ── NAV ───────────────────────────────────────────────────────────
@@ -575,7 +598,7 @@ async function deleteUser(userId, email) {
     await loadUsuarios();
     await loadDashboard();
   } catch (e) {
-    alert("Erro ao apagar: " + e.message);
+    alert(e.message === "cannot_delete_self" ? "Não dá pra apagar a própria conta pelo painel." : "Erro ao apagar: " + e.message);
   }
 }
 
