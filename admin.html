@@ -136,6 +136,13 @@
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn.warn { border-color: var(--danger); color: var(--danger); }
   .promo-log { font-size: 12px; color: var(--dim); margin-top: 14px; min-height: 1.2em; }
+  .mail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 760px) { .mail-grid { grid-template-columns: 1fr; } }
+  .mail-field label { display: block; font-size: 10.5px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 5px; }
+  .mail-field input, .mail-field textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; background: var(--bg); color: var(--text); font-family: inherit; outline: none; }
+  .mail-field textarea { min-height: 190px; resize: vertical; line-height: 1.5; }
+  .mail-field input:focus, .mail-field textarea:focus { border-color: var(--accent); }
+  .mail-to { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -167,6 +174,7 @@
         <div class="nav-item" data-page="indicacoes"><span class="nav-icon">◑</span>Indicações</div>
         <div class="nav-item" data-page="waitlist"><span class="nav-icon">◒</span>Waitlist</div>
         <div class="nav-group">Sistema</div>
+        <div class="nav-item" data-page="emails"><span class="nav-icon">✉</span>E-mails</div>
         <div class="nav-item" data-page="promocao"><span class="nav-icon">◓</span>Promoção</div>
         <div class="nav-item" data-page="versoes"><span class="nav-icon">◔</span>Versões</div>
       </nav>
@@ -265,6 +273,67 @@
               <button class="btn warn" id="promo-clear-btn">Limpar</button>
             </div>
             <div class="promo-log" id="promo-log"></div>
+          </div>
+        </div>
+
+        <!-- E-MAILS -->
+        <div class="page" id="page-emails">
+          <div class="promo-card" style="margin-bottom:18px">
+            <div style="font-size:13px;font-weight:700;margin-bottom:6px">Automáticos</div>
+            <div style="font-size:12px;color:var(--dim);line-height:1.55;margin-bottom:12px">
+              Saem de <strong>contato.oloi.app@gmail.com</strong>, assinados "Equipe Oloi" / "Oloi Team", no idioma do aparelho.<br>
+              <strong>Boas-vindas</strong>: enviado sozinho alguns minutos depois do cadastro.<br>
+              <strong>Reengajamento</strong>: todo dia às 10h vira <strong>rascunho</strong> no Gmail pra quem parou de abrir há 7–60 dias (máx. 2 por pessoa, até 20 por dia). Revise e envie pelo Gmail.
+            </div>
+            <div class="promo-actions">
+              <span style="font-size:12px;color:var(--dim)">Mandar pra mim:</span>
+              <button class="btn" onclick="sendTest('welcome','pt')">Boas-vindas PT</button>
+              <button class="btn" onclick="sendTest('welcome','en')">Boas-vindas EN</button>
+              <button class="btn" onclick="sendTest('reengagement','pt')">Reengajamento PT</button>
+              <button class="btn" onclick="sendTest('reengagement','en')">Reengajamento EN</button>
+            </div>
+            <div class="promo-log" id="mail-test-log"></div>
+          </div>
+
+          <div class="promo-card" style="margin-bottom:18px">
+            <div style="font-size:13px;font-weight:700;margin-bottom:12px">Escrever e-mail</div>
+            <div class="mail-to">
+              <span style="color:var(--dim)">Para:</span>
+              <select id="mail-audience" class="btn" style="font-weight:500">
+                <option value="all">Todos</option>
+                <option value="active30">Ativos (30 dias)</option>
+                <option value="inactive">Pararam de usar (7–60 dias)</option>
+                <option value="ios">iOS</option>
+                <option value="android">Android</option>
+                <option value="pt">Idioma: português</option>
+                <option value="en">Idioma: outros (recebem em inglês)</option>
+              </select>
+              <span id="mail-single" style="display:none"></span>
+              <span id="mail-count" style="color:var(--dim)"></span>
+            </div>
+            <div class="mail-grid">
+              <div>
+                <div class="mail-field"><label>Assunto (português)</label><input id="mail-subject-pt" maxlength="150"></div>
+                <div class="mail-field" style="margin-top:10px"><label>Mensagem (português)</label><textarea id="mail-body-pt" placeholder="Oi!&#10;&#10;...&#10;&#10;Equipe Oloi"></textarea></div>
+              </div>
+              <div>
+                <div class="mail-field"><label>Subject (English)</label><input id="mail-subject-en" maxlength="150"></div>
+                <div class="mail-field" style="margin-top:10px"><label>Message (English)</label><textarea id="mail-body-en" placeholder="Hi!&#10;&#10;...&#10;&#10;Oloi Team"></textarea></div>
+              </div>
+            </div>
+            <div style="font-size:11.5px;color:var(--dim);margin-top:8px;line-height:1.5">
+              Cada pessoa recebe no idioma do aparelho; se só um idioma estiver preenchido, todos recebem nele. Linha em branco separa parágrafos. O rodapé de descadastro entra sozinho, e quem se descadastrou não recebe.
+            </div>
+            <div class="promo-actions" style="margin-top:14px">
+              <button class="btn primary" id="mail-send-btn">Enviar</button>
+            </div>
+            <div class="promo-log" id="mail-send-log"></div>
+          </div>
+
+          <div class="analytics-card-title" style="border:none;padding-left:0">Enviados <span id="mail-quota" style="font-weight:500;color:var(--dim)"></span></div>
+          <div class="data-table">
+            <div class="table-head" style="grid-template-columns:2fr 110px 2fr 90px 110px;cursor:default"><span>E-mail</span><span>Tipo</span><span>Assunto</span><span>Status</span><span>Quando</span></div>
+            <div id="mail-log-list"><div class="loading">Carregando...</div></div>
           </div>
         </div>
 
@@ -388,6 +457,7 @@ const PAGE_TITLES = {
   waitlist:   ["Waitlist", "Cadastros de espera antes do lançamento"],
   promocao:   ["Promoção", "Pro grátis de lançamento — ligar/desligar/estender"],
   versoes:    ["Versões", "Aviso e obrigação de atualizar o app"],
+  emails:     ["E-mails", "Boas-vindas, reengajamento e envios pela contato.oloi.app@gmail.com"],
 };
 
 document.querySelectorAll(".nav-item[data-page]").forEach(function (el) {
@@ -413,6 +483,7 @@ function loadPage(page) {
   if (page === "waitlist")   loadWaitlist();
   if (page === "promocao")   loadPromocao();
   if (page === "versoes")    loadVersoes();
+  if (page === "emails")     loadEmails();
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────
@@ -445,6 +516,106 @@ function fmtVersion(runtime, appVersion) {
   if (!runtime || runtime === appVersion) return runtime || appVersion;
   return runtime + " · " + (appVersion || "?");
 }
+
+function escHtml(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+
+// ── E-MAILS ───────────────────────────────────────────────────────
+const MAIL_KIND = { welcome: "Boas-vindas", reengagement: "Reengajamento", custom: "Avulso", announcement: "Anúncio" };
+const MAIL_STATUS = { sent: "enviado", draft: "rascunho", failed: "falhou" };
+let mailSingle = null; // { id, email } quando aberto pelo detalhe do usuário
+
+async function loadEmails() {
+  renderMailTo();
+  try {
+    const r = await api("list_email_log", { limit: 100 });
+    document.getElementById("mail-quota").textContent = "· " + r.sent_24h + " de " + r.daily_cap + " nas últimas 24h (limite do Gmail)";
+    document.getElementById("mail-log-list").innerHTML = r.log.length
+      ? r.log.map(function (m) {
+          return '<div class="table-row" style="grid-template-columns:2fr 110px 2fr 90px 110px;cursor:default"' + (m.error ? ' title="' + escHtml(m.error) + '"' : '') + '>' +
+            '<div class="cell-email mono">' + escHtml(m.email) + '</div>' +
+            '<div class="cell-dim">' + escHtml(MAIL_KIND[m.kind] || m.kind) + '</div>' +
+            '<div class="cell-dim">' + escHtml(m.subject || "—") + '</div>' +
+            '<div>' + (m.status === "failed" ? '<span class="badge" style="color:var(--danger)">falhou</span>' : '<span class="badge ' + (m.status === "sent" ? "ok" : "dim") + '">' + escHtml(MAIL_STATUS[m.status] || m.status) + '</span>') + '</div>' +
+            '<div class="cell-dim">' + fmtDatetime(m.created_at) + '</div>' +
+          '</div>';
+        }).join("")
+      : '<div class="loading">Nenhum e-mail enviado ainda.</div>';
+  } catch (e) {
+    document.getElementById("mail-log-list").innerHTML = '<div class="loading">Erro: ' + escHtml(e.message) + '</div>';
+  }
+}
+
+async function renderMailTo() {
+  const sel = document.getElementById("mail-audience"), single = document.getElementById("mail-single"), count = document.getElementById("mail-count");
+  if (mailSingle) {
+    sel.style.display = "none";
+    single.style.display = "";
+    single.innerHTML = '<span class="mono">' + escHtml(mailSingle.email) + '</span> <a href="#" id="mail-single-clear" style="color:var(--dim);font-size:12px">(trocar pra um grupo)</a>';
+    document.getElementById("mail-single-clear").onclick = function (e) { e.preventDefault(); mailSingle = null; renderMailTo(); };
+    count.textContent = "";
+    return;
+  }
+  sel.style.display = ""; single.style.display = "none";
+  count.textContent = "contando...";
+  try {
+    const r = await api("email_audience", { audience: sel.value });
+    const pt = r.recipients.filter(function (x) { return x.lang === "pt"; }).length;
+    count.textContent = r.recipients.length + " pessoas (" + pt + " pt · " + (r.recipients.length - pt) + " en)" + (r.opted_out ? " · " + r.opted_out + " descadastradas ficam de fora" : "");
+  } catch (e) { count.textContent = "Erro: " + e.message; }
+}
+document.getElementById("mail-audience").addEventListener("change", renderMailTo);
+
+function composeTo(id, email) {
+  document.getElementById("user-modal").classList.remove("open");
+  mailSingle = { id: id, email: email };
+  goTo("emails");
+}
+
+async function sendTest(kind, lang) {
+  const log = document.getElementById("mail-test-log");
+  log.textContent = "Enviando...";
+  try {
+    const r = await api("send_test_email", { kind: kind, lang: lang });
+    log.textContent = "Enviado pra " + r.to + ". Confira a caixa (e o spam).";
+  } catch (e) { log.textContent = "Erro: " + e.message; }
+}
+
+document.getElementById("mail-send-btn").addEventListener("click", async function () {
+  const btn = this, log = document.getElementById("mail-send-log");
+  const msg = {
+    subject_pt: document.getElementById("mail-subject-pt").value.trim(),
+    body_pt: document.getElementById("mail-body-pt").value.trim(),
+    subject_en: document.getElementById("mail-subject-en").value.trim(),
+    body_en: document.getElementById("mail-body-en").value.trim(),
+  };
+  if (!(msg.subject_pt && msg.body_pt) && !(msg.subject_en && msg.body_en)) { log.textContent = "Preencha assunto e mensagem em pelo menos um idioma."; return; }
+
+  let ids;
+  if (mailSingle) ids = [mailSingle.id];
+  else {
+    const r = await api("email_audience", { audience: document.getElementById("mail-audience").value });
+    ids = r.recipients.map(function (x) { return x.id; });
+  }
+  if (!ids.length) { log.textContent = "Ninguém nesse grupo."; return; }
+  const who = mailSingle ? mailSingle.email : ids.length + " pessoas";
+  if (!confirm("Enviar agora pra " + who + "?\n\nNão dá pra desfazer.")) return;
+
+  btn.disabled = true;
+  let sent = 0, failed = 0, skipped = 0;
+  try {
+    for (let i = 0; i < ids.length; i += 25) {
+      log.textContent = "Enviando " + Math.min(i + 25, ids.length) + " de " + ids.length + "...";
+      const r = await api("send_email", Object.assign({ user_ids: ids.slice(i, i + 25), kind: mailSingle ? "custom" : "announcement" }, msg));
+      r.results.forEach(function (x) { if (x.status === "sent") sent++; else if (x.status === "failed") failed++; else skipped++; });
+    }
+    log.textContent = "Pronto: " + sent + " enviados" + (failed ? ", " + failed + " falharam" : "") + (skipped ? ", " + skipped + " pulados (descadastro/sem e-mail)" : "") + ".";
+    if (sent && !failed) ["mail-subject-pt", "mail-body-pt", "mail-subject-en", "mail-body-en"].forEach(function (id) { document.getElementById(id).value = ""; });
+  } catch (e) {
+    log.textContent = (e.message === "daily_cap" ? "Limite diário do Gmail atingido. " : "Erro: " + e.message + ". ") + sent + " já tinham saído.";
+  }
+  btn.disabled = false;
+  loadEmails();
+});
 
 // ── DASHBOARD ─────────────────────────────────────────────────────
 async function loadDashboard() {
@@ -624,6 +795,13 @@ async function viewUser(userId) {
             return '<div class="referred-row"><span class="mono">' + (r.email || "—") + '</span><span style="color:var(--dim)">' + fmtDate(r.created_at) + '</span></div>';
           }).join("")
         ) : "") +
+        '<div class="modal-section-title">E-mails' + (p.marketing_emails_opt_out ? ' · <span style="color:var(--danger)">descadastrado</span>' : '') + '</div>' +
+        ((d.emails || []).length
+          ? d.emails.map(function (m) {
+              return '<div class="referred-row"><span>' + escHtml(MAIL_KIND[m.kind] || m.kind) + (m.subject ? ' · ' + escHtml(m.subject) : '') + '</span><span style="color:var(--dim)">' + escHtml(MAIL_STATUS[m.status] || m.status) + ' · ' + fmtDate(m.created_at) + '</span></div>';
+            }).join("")
+          : '<div style="font-size:12px;color:var(--dim)">Nenhum e-mail ainda.</div>') +
+        (d.email && !p.marketing_emails_opt_out ? '<button class="btn" style="margin-top:10px" data-uid="' + escHtml(p.id) + '" data-email="' + escHtml(d.email) + '" onclick="composeTo(this.dataset.uid, this.dataset.email)">Enviar e-mail</button>' : '') +
         '<div style="margin-top:22px;padding-top:14px;border-top:1px solid var(--line)">' +
           '<button class="btn-danger" onclick="deleteUser(\'' + p.id + '\',\'' + (d.email || "").replace(/'/g, "\\'") + '\')">Apagar conta e todos os dados</button>' +
         '</div>' +

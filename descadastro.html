@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Oloi — E-mails</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #f6f0e4; --card: #fffaf1; --line: #e6dac4; --ink: #181410; --dim: #7d7263; --coral: #d8694d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #141110; --card: #1e1915; --line: #2f2822; --ink: #f2eadc; --dim: #a69a88; --coral: #ec8a6e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: var(--paper); color: var(--ink);
+         font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 32px 28px; }
+  .logo { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 1.4rem; margin-bottom: 18px; }
+  h1 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 1.35rem; margin: 0 0 10px; }
+  p { margin: 0 0 12px; line-height: 1.55; color: var(--dim); }
+  a { color: var(--coral); }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo">Oloi</div>
+  <div id="msg"></div>
+</main>
+<script>
+  // ?ok=1 → descadastro feito pela email-api (link assinado); ?ok=0 → link inválido.
+  var ok = new URLSearchParams(location.search).get("ok") === "1";
+  var pt = (navigator.language || "pt").toLowerCase().indexOf("pt") === 0;
+  var t = ok
+    ? (pt ? ["Pronto, você foi descadastrado.", "Não vamos mais mandar e-mails de novidades ou de contato pra você. Avisos essenciais da sua conta podem continuar chegando.", "Mudou de ideia? Responda qualquer e-mail nosso ou escreva pra contato.oloi.app@gmail.com."]
+          : ["Done, you've been unsubscribed.", "We won't send you news or check-in emails anymore. Essential account notices may still arrive.", "Changed your mind? Reply to any of our emails or write to contato.oloi.app@gmail.com."])
+    : (pt ? ["Não deu pra descadastrar.", "O link parece incompleto ou expirado. Tente abrir de novo pelo e-mail.", "Se continuar, escreva pra contato.oloi.app@gmail.com que a gente resolve."]
+          : ["We couldn't unsubscribe you.", "The link looks incomplete or expired. Try opening it again from the email.", "If it keeps happening, write to contato.oloi.app@gmail.com and we'll sort it out."]);
+  document.documentElement.lang = pt ? "pt-BR" : "en";
+  var m = document.getElementById("msg");
+  var h = document.createElement("h1"); h.textContent = t[0]; m.appendChild(h);
+  [t[1], t[2]].forEach(function (s) { var p = document.createElement("p"); p.textContent = s; m.appendChild(p); });
+</script>
+</body>
+</html>
