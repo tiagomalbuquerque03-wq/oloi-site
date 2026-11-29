@@ -136,6 +136,16 @@
   .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn.warn { border-color: var(--danger); color: var(--danger); }
   .promo-log { font-size: 12px; color: var(--dim); margin-top: 14px; min-height: 1.2em; }
+  .eng-bars { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; }
+  .eng-row { display: grid; grid-template-columns: minmax(110px, 30%) 1fr; gap: 12px; align-items: center; font-size: 12.5px; }
+  .eng-label { color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eng-track { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .eng-bar { height: 16px; border-radius: 3px; background: var(--accent); min-width: 2px; }
+  .eng-bar.hot { background: var(--danger); }
+  .eng-bar.soft { background: var(--accent-bg); }
+  .eng-val { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+  .eng-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 18px; }
+  .eng-note { font-size: 11.5px; color: var(--dim); padding: 0 18px 14px; line-height: 1.5; }
   .mail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   @media (max-width: 760px) { .mail-grid { grid-template-columns: 1fr; } }
   .mail-field label { display: block; font-size: 10.5px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 5px; }
@@ -171,6 +181,7 @@
         <div class="nav-item active" data-page="dashboard"><span class="nav-icon">◐</span>Dashboard</div>
         <div class="nav-group">Pessoas</div>
         <div class="nav-item" data-page="usuarios"><span class="nav-icon">◍</span>Usuários <span class="nav-badge" id="badge-usuarios">—</span></div>
+        <div class="nav-item" data-page="engajamento"><span class="nav-icon">◕</span>Engajamento</div>
         <div class="nav-item" data-page="indicacoes"><span class="nav-icon">◑</span>Indicações</div>
         <div class="nav-item" data-page="waitlist"><span class="nav-icon">◒</span>Waitlist</div>
         <div class="nav-group">Sistema</div>
@@ -273,6 +284,29 @@
               <button class="btn warn" id="promo-clear-btn">Limpar</button>
             </div>
             <div class="promo-log" id="promo-log"></div>
+          </div>
+        </div>
+
+        <!-- ENGAJAMENTO -->
+        <div class="page" id="page-engajamento">
+          <div class="loading" id="eng-loading">Carregando...</div>
+          <div id="eng-content" style="display:none">
+            <div class="stats-row cols-3" id="eng-kpis"></div>
+            <div class="eng-grid">
+              <div class="analytics-card"><div class="analytics-card-title">Funil de entrada (aparelhos desde 20/10)</div><div class="eng-bars" id="eng-funil"></div></div>
+              <div class="analytics-card"><div class="analytics-card-title">Onde param no onboarding (último passo de quem não concluiu)</div><div class="eng-bars" id="eng-onb"></div></div>
+            </div>
+            <div class="eng-grid">
+              <div class="analytics-card"><div class="analytics-card-title">Retenção: ainda abriu o app N dias após o cadastro</div><div class="eng-bars" id="eng-ret"></div>
+                <div class="eng-note">Cada ponto só conta cadastros com pelo menos N dias de idade, por isso D30 pode passar de D21.</div></div>
+              <div class="analytics-card"><div class="analytics-card-title">Quando param (quem está há 7+ dias sem abrir)</div><div class="eng-bars" id="eng-quando"></div></div>
+            </div>
+            <div class="analytics-card" style="margin-bottom:18px"><div class="analytics-card-title">Cadastros por semana · ativos nos últimos 7 dias</div><div class="eng-bars" id="eng-coortes"></div></div>
+            <div style="font-size:12px;color:var(--dim);line-height:1.55">
+              Os eventos do app vão só até o fim do onboarding. Depois disso, só há a data da última abertura de cada usuário.
+              Relatório completo pro Tiago: <a href="https://claude.ai/artifact/AP2HLVspfoFFdNU6YRTx7d" target="_blank" rel="noopener" style="color:var(--accent)">Retenção do Oloi</a>.
+              <span id="eng-gerado"></span>
+            </div>
           </div>
         </div>
 
@@ -457,6 +491,7 @@ const PAGE_TITLES = {
   waitlist:   ["Waitlist", "Cadastros de espera antes do lançamento"],
   promocao:   ["Promoção", "Pro grátis de lançamento — ligar/desligar/estender"],
   versoes:    ["Versões", "Aviso e obrigação de atualizar o app"],
+  engajamento: ["Engajamento", "Onde os usuários entram, onde param e quem fica"],
   emails:     ["E-mails", "Boas-vindas, reengajamento e envios pela contato.oloi.app@gmail.com"],
 };
 
@@ -484,6 +519,7 @@ function loadPage(page) {
   if (page === "promocao")   loadPromocao();
   if (page === "versoes")    loadVersoes();
   if (page === "emails")     loadEmails();
+  if (page === "engajamento") loadEngajamento();
 }
 
 // ── UTILS ─────────────────────────────────────────────────────────
@@ -518,6 +554,53 @@ function fmtVersion(runtime, appVersion) {
 }
 
 function escHtml(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+
+// ── ENGAJAMENTO ───────────────────────────────────────────────────
+const STEP_LABEL = { splash: "Tela de abertura", name: "Nome", account: "Criar conta", igLock: "Travar o Instagram", ytLock: "Travar o YouTube", proof: "Tela final" };
+function pctFmt(v) { return (Math.round(v * 10) / 10).toLocaleString("pt-BR") + "%"; }
+function engBars(id, rows, opt) {
+  const max = Math.max.apply(null, rows.map(opt.value).concat([1]));
+  document.getElementById(id).innerHTML = rows.map(function (r) {
+    const v = opt.value(r);
+    return '<div class="eng-row"><div class="eng-label" title="' + escHtml(opt.label(r)) + '">' + escHtml(opt.label(r)) + '</div>' +
+      '<div class="eng-track"><div class="eng-bar' + (opt.cls ? " " + opt.cls(r) : "") + '" style="width:' + Math.max(0.5, (v / max) * 82) + '%"></div>' +
+      '<span class="eng-val">' + escHtml(opt.text(r)) + '</span></div></div>';
+  }).join("");
+}
+
+async function loadEngajamento() {
+  document.getElementById("eng-loading").style.display = "block";
+  document.getElementById("eng-content").style.display = "none";
+  try {
+    const e = await api("get_engagement");
+    const f = e.funil || [], first = (f[0] && f[0].aparelhos) || 0;
+    const done = (f.find(function (x) { return x.etapa === "Onboarding concluído"; }) || {}).aparelhos || 0;
+    const d1 = (e.retencao || []).find(function (r) { return r.dia === 1; }) || {};
+    const d7 = (e.retencao || []).find(function (r) { return r.dia === 7; }) || {};
+    const q = e.quando_param || [], qTot = q.reduce(function (a, r) { return a + r.usuarios; }, 0);
+    const same = (q[0] && q[0].usuarios) || 0;
+    document.getElementById("eng-kpis").innerHTML =
+      '<div class="stat-card"><div class="stat-value">' + (first ? pctFmt(done / first * 100) : "—") + '</div><div class="stat-label">Concluem o onboarding</div></div>' +
+      '<div class="stat-card accent"><div class="stat-value">' + (d1.pct != null ? pctFmt(d1.pct) : "—") + '</div><div class="stat-label">Voltam no dia seguinte (D1) · D7 ' + (d7.pct != null ? pctFmt(d7.pct) : "—") + '</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + (qTot ? pctFmt(same / qTot * 100) : "—") + '</div><div class="stat-label">De quem parou, parou no dia do cadastro</div></div>';
+
+    engBars("eng-funil", f, { label: function (r) { return r.etapa; }, value: function (r) { return r.aparelhos; },
+      text: function (r) { return fmt(r.aparelhos) + " · " + (first ? pctFmt(r.aparelhos / first * 100) : "—"); } });
+    engBars("eng-onb", e.onboarding || [], { label: function (r) { return r.ordem + ". " + (STEP_LABEL[r.passo] || r.passo); }, value: function (r) { return r.pararam; },
+      text: function (r) { return fmt(r.pararam); } });
+    engBars("eng-ret", e.retencao || [], { label: function (r) { return "D" + r.dia; }, value: function (r) { return r.pct; },
+      text: function (r) { return pctFmt(r.pct) + " de " + fmt(r.base); }, cls: function (r) { return r.dia === 1 ? "hot" : ""; } });
+    engBars("eng-quando", q, { label: function (r) { return r.faixa; }, value: function (r) { return r.usuarios; },
+      text: function (r) { return fmt(r.usuarios) + " · " + (qTot ? pctFmt(r.usuarios / qTot * 100) : "—"); }, cls: function (r) { return r.faixa === "Mesmo dia" ? "hot" : ""; } });
+    engBars("eng-coortes", e.coortes || [], { label: function (r) { return "Semana de " + r.semana.slice(8, 10) + "/" + r.semana.slice(5, 7); }, value: function (r) { return r.cadastros; },
+      text: function (r) { return fmt(r.cadastros) + " cadastros · " + fmt(r.ativos_7d) + " ativos (" + (r.cadastros ? pctFmt(r.ativos_7d / r.cadastros * 100) : "—") + ")"; } });
+    document.getElementById("eng-gerado").textContent = "Calculado agora (" + fmtDatetime(e.gerado_em) + ").";
+    document.getElementById("eng-loading").style.display = "none";
+    document.getElementById("eng-content").style.display = "block";
+  } catch (err) {
+    document.getElementById("eng-loading").textContent = "Erro: " + err.message;
+  }
+}
 
 // ── E-MAILS ───────────────────────────────────────────────────────
 const MAIL_KIND = { welcome: "Boas-vindas", reengagement: "Reengajamento", custom: "Avulso", announcement: "Anúncio" };
