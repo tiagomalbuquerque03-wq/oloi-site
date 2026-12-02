@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <title>Oloi — Instagram sem Reels, YouTube sem Shorts</title>
-<link rel="icon" type="image/png" href="/media/oloi-icon.png">
-<link rel="apple-touch-icon" href="/media/oloi-icon.png">
+<link rel="icon" type="image/png" href="media/oloi-icon.png">
+<link rel="apple-touch-icon" href="media/oloi-icon.png">
 <meta name="apple-itunes-app" content="app-id=6811489489">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://oloi.app/">
@@ -14,585 +14,2012 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Instagram sem Reels e YouTube sem Shorts no iPhone. Suas conversas, amigos e Stories continuam; o feed infinito fica de fora.">
+<meta name="theme-color" content="#050507">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,650;1,9..144,500;1,9..144,650&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
 <style>
-  /* Layout: light product hero (copy, store badges, tilted phone carousel with
-     "SEM REELS" callouts), then one 1080px column: time maths, a photo band
-     that regains its colour, three steps, features, founder, family, FAQ. */
+  @property --beam-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+  }
+
   :root {
-    --paper: #f6f0e4;
-    --card: #fffaf1;
-    --line: #e6dac4;
-    --ink: #181410;
-    --dim: #7d7263;
-    --coral: #d8694d;
-    --gold: #c99a45;
-    --badge: #0f0d0b;
-    --badge-ink: #ffffff;
-    --night: #141110;
-    --on-photo: #fbf6ec;
-    --display: "Fraunces", Georgia, "Times New Roman", serif;
-    --body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --gutter: clamp(16px, 4vw, 40px);
-    --col: 1080px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --paper: #141110; --card: #1e1915; --line: #2f2822; --ink: #f2eadc;
-      --dim: #a69a88; --coral: #ec8a6e; --gold: #dcb36a;
-      --badge: #f2eadc; --badge-ink: #141110; color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --paper: #141110; --card: #1e1915; --line: #2f2822; --ink: #f2eadc;
-    --dim: #a69a88; --coral: #ec8a6e; --gold: #dcb36a;
-    --badge: #f2eadc; --badge-ink: #141110; color-scheme: dark;
+    --bg: #050507;
+    --bg-2: #0b0a0e;
+    --surface: rgba(255, 248, 236, 0.038);
+    --surface-2: rgba(255, 248, 236, 0.072);
+    --border: rgba(255, 242, 220, 0.1);
+    --ink: #f8f4ec;
+    --muted: #aea597;
+    --dim: #7b7367;
+    --gold: #f4c45c;
+    --gold-bright: #ffe6a6;
+    --gold-deep: #cc8822;
+    --coral: #ff6b4a;
+    --emerald: #4ade80;
+    --aura-a: rgba(225, 48, 108, 0.22);
+    --aura-b: rgba(244, 196, 92, 0.24);
+    --display: "Fraunces", Georgia, serif;
+    --body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --gutter: clamp(18px, 4vw, 48px);
+    --col: 1180px;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.6 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-  h1, h2, h3 { font-family: var(--display); font-weight: 650; line-height: 1.08; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+  html { background: var(--bg); color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 400 16px/1.62 var(--body);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  /* Persistent Colorful 3D WebGL Canvas */
+  #webgl-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+
+  /* Tactile subtle grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .site-layer { position: relative; z-index: 2; }
+
+  /* ── Cinematic Preloader ── */
+  .preloader {
+    position: fixed; inset: 0; z-index: 200; background: #050507;
+    display: grid; place-items: center;
+    transition: opacity 0.6s var(--ease), transform 0.8s var(--ease), visibility 0.6s;
+  }
+  .preloader.done { opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none; }
+  .preloader-inner { display: grid; justify-items: center; gap: 16px; }
+  .preloader-brand { display: flex; align-items: center; gap: 12px; font: 600 26px/1 var(--display); }
+  .preloader-brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 32px rgba(244, 196, 92, 0.45); }
+  .preloader-bar { width: 180px; height: 2px; border-radius: 999px; background: rgba(255, 244, 224, 0.12); overflow: hidden; }
+  .preloader-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), var(--coral)); box-shadow: 0 0 14px var(--gold); }
+  .preloader-num { font: 600 12px/1 var(--body); letter-spacing: 0.18em; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+  /* ── Custom Magnetic Cursor ── */
+  @media (pointer: fine) {
+    .cursor-dot, .cursor-ring {
+      position: fixed; top: 0; left: 0; pointer-events: none; z-index: 180;
+      border-radius: 50%; will-change: transform; opacity: 0; transition: opacity 0.3s ease;
+    }
+    body.cursor-ready .cursor-dot, body.cursor-ready .cursor-ring { opacity: 1; }
+    .cursor-dot {
+      width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px;
+      background: var(--gold-bright); box-shadow: 0 0 12px rgba(244, 196, 92, 0.9);
+    }
+    .cursor-ring {
+      width: 38px; height: 38px; margin: -19px 0 0 -19px;
+      border: 1px solid rgba(244, 196, 92, 0.46); background: rgba(244, 196, 92, 0.04);
+      display: grid; place-items: center;
+      font: 700 9px/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--gold-bright);
+      transition: width 0.28s var(--ease), height 0.28s var(--ease), margin 0.28s var(--ease), background 0.28s ease, border-color 0.28s ease, opacity 0.3s ease;
+    }
+    .cursor-ring.active {
+      width: 68px; height: 68px; margin: -34px 0 0 -34px;
+      background: rgba(244, 196, 92, 0.14); border-color: rgba(255, 229, 163, 0.85);
+    }
+  }
+  @media (pointer: coarse) { .cursor-dot, .cursor-ring { display: none; } }
+
+  /* Gold scroll hairline */
+  .scroll-progress {
+    position: fixed; top: 0; left: 0; height: 2px; width: 100%;
+    transform-origin: left center; transform: scaleX(0);
+    background: linear-gradient(90deg, #e1306c, var(--gold-bright), var(--coral));
+    z-index: 140; pointer-events: none;
+    box-shadow: 0 0 14px rgba(244, 196, 92, 0.7);
+  }
+
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; line-height: 1.05; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
   p { margin: 0; }
   a { color: inherit; }
-  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 6px; }
+  button { font-family: inherit; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
+
   .wrap { max-width: var(--col); margin: 0 auto; padding-inline: var(--gutter); }
-  .eyebrow { font: 700 12px/1.2 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); }
-  .lede { color: var(--dim); font-size: 17px; max-width: 58ch; }
-  section { padding-block: clamp(64px, 9vw, 120px); }
+  section { position: relative; padding-block: clamp(80px, 10vw, 140px); scroll-margin-top: 90px; }
 
-  /* ── nav ── */
-  .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
-  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 650 23px/1 var(--display); }
-  .brand img { width: 36px; height: 36px; border-radius: 9px; }
-  .pill-link { text-decoration: none; font: 700 14px/1 var(--body); padding: 11px 16px; border-radius: 999px; background: var(--badge); color: var(--badge-ink); }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font: 700 11.5px/1 var(--body); letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold); padding: 8px 14px; border-radius: 999px;
+    background: rgba(244, 196, 92, 0.08); border: 1px solid rgba(244, 196, 92, 0.24);
+    backdrop-filter: blur(12px);
+  }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); animation: pulse-dot 2.2s ease-in-out infinite; }
+  .eyebrow.live .dot { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+  @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.75); } }
 
-  /* ── hero ── */
-  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; padding-block: clamp(20px, 5vw, 64px) clamp(48px, 7vw, 96px); }
-  .hero h1 { font-size: clamp(40px, 6.4vw, 80px); margin-top: 14px; }
-  .hero h1 em { font-style: italic; font-weight: 500; color: var(--coral); }
-  .hero .sub { margin-top: 20px; font-size: clamp(16px, 1.6vw, 19px); color: var(--dim); max-width: 44ch; }
-  .badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .lede { color: var(--muted); font-size: clamp(16px, 1.5vw, 18.5px); max-width: 54ch; line-height: 1.65; }
+  .gold-text { background: linear-gradient(115deg, #fff7e2 0%, #f4c45c 44%, #ff7b59 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .section-title { font-size: clamp(34px, 4.7vw, 58px); margin-top: 16px; }
+
+  /* Split-line reveal */
+  .line-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .line-mask > span { display: inline-block; transform: translateY(115%); opacity: 0; transition: transform 1s var(--ease), opacity 0.8s var(--ease); }
+  body.entered .line-mask > span { transform: translateY(0); opacity: 1; }
+  .line-mask.d1 > span { transition-delay: 0.08s; }
+  .line-mask.d2 > span { transition-delay: 0.2s; }
+
+  [data-reveal] { opacity: 0; transform: translateY(32px); transition: opacity 0.85s var(--ease), transform 0.85s var(--ease); }
+  [data-reveal].in { opacity: 1; transform: none; }
+
+  /* ── Floating Glass Navbar + Lusion-style Synthesized Sound Pill ── */
+  .nav-shell { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 0; right: 0; z-index: 110; padding-inline: var(--gutter); pointer-events: none; }
+  .nav {
+    pointer-events: auto; max-width: 980px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 9px 10px 9px 14px; border-radius: 999px;
+    background: rgba(10, 9, 14, 0.66); border: 1px solid rgba(255, 244, 224, 0.12);
+    backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+  .nav.scrolled { background: rgba(8, 7, 11, 0.9); border-color: rgba(244, 196, 92, 0.26); }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 600 21px/1 var(--display); }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; box-shadow: 0 4px 16px rgba(244, 196, 92, 0.38); }
+  .nav-links { display: flex; align-items: center; gap: 22px; font-size: 13.5px; font-weight: 500; color: var(--muted); }
+  .nav-links a { text-decoration: none; transition: color 0.2s ease; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+  /* Lusion-inspired Sound Equalizer Pill */
+  .sound-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid rgba(255, 244, 224, 0.14);
+    background: rgba(255, 248, 236, 0.04);
+    color: var(--muted); border-radius: 999px;
+    padding: 9px 13px; font: 600 12px/1 var(--body); cursor: pointer;
+    transition: border-color 0.25s ease, color 0.25s ease, background 0.25s ease;
+  }
+  .sound-pill:hover { color: var(--ink); border-color: rgba(244, 196, 92, 0.35); }
+  .sound-pill[aria-pressed="true"] {
+    color: var(--gold-bright);
+    background: rgba(244, 196, 92, 0.12);
+    border-color: rgba(244, 196, 92, 0.45);
+  }
+  .eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+  .eq-bars i { display: block; width: 2px; height: 4px; border-radius: 2px; background: currentColor; transition: height 0.2s ease; }
+  .sound-pill[aria-pressed="true"] .eq-bars i:nth-child(1) { animation: eq 0.7s ease-in-out infinite alternate; }
+  .sound-pill[aria-pressed="true"] .eq-bars i:nth-child(2) { animation: eq 0.52s ease-in-out 0.15s infinite alternate; }
+  .sound-pill[aria-pressed="true"] .eq-bars i:nth-child(3) { animation: eq 0.65s ease-in-out 0.3s infinite alternate; }
+  @keyframes eq { from { height: 3px; } to { height: 11px; } }
+
+  .btn-gold {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    text-decoration: none; font: 700 13.5px/1 var(--body);
+    padding: 11px 20px; border-radius: 999px; color: #161006;
+    background: linear-gradient(135deg, #ffe6a6 0%, #f4c45c 48%, #dc9832 100%);
+    box-shadow: 0 0 0 1px rgba(255, 236, 185, 0.6) inset, 0 8px 26px rgba(244, 196, 92, 0.34);
+    transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
+  }
+  .btn-gold::after, .badge.primary::after {
+    content: ""; position: absolute; top: -30%; left: -75%; width: 48%; height: 160%;
+    transform: skewX(-24deg);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    animation: sheen 4.6s ease-in-out infinite;
+  }
+  @keyframes sheen { 0%, 70% { left: -75%; } 100% { left: 145%; } }
+
+  /* Store Badges */
+  .badges { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
   .badge {
-    display: inline-flex; align-items: center; gap: 12px; min-width: 196px;
-    padding: 10px 18px 10px 14px; border-radius: 14px; text-decoration: none;
-    background: var(--badge); color: var(--badge-ink);
-    transition: transform .15s ease;
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; gap: 13px; min-width: 204px;
+    padding: 12px 20px 12px 16px; border-radius: 16px; text-decoration: none;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s ease;
   }
-  .badge:hover { transform: translateY(-2px); }
-  .badge svg { width: 28px; height: 28px; flex-shrink: 0; }
-  .badge small { display: block; font: 500 11px/1.2 var(--body); opacity: .8; }
-  .badge strong { display: block; font: 700 20px/1.15 var(--body); letter-spacing: -0.01em; }
-  .hero .meta { margin-top: 14px; font-size: 13px; color: var(--dim); }
+  .badge.primary {
+    color: #161006;
+    background: linear-gradient(135deg, #ffe7ab 0%, #f4c45c 52%, #dc9832 100%);
+    box-shadow: 0 0 0 1px rgba(255, 245, 214, 0.7) inset, 0 14px 36px rgba(244, 196, 92, 0.35);
+  }
+  .badge.secondary {
+    color: var(--ink);
+    background: rgba(12, 11, 16, 0.62); border: 1px solid rgba(255, 242, 220, 0.16);
+    backdrop-filter: blur(14px);
+  }
+  .badge.secondary:hover { background: rgba(255, 248, 236, 0.1); border-color: rgba(244, 196, 92, 0.42); }
+  .badge svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .badge small { display: block; font: 600 11px/1.2 var(--body); opacity: 0.78; }
+  .badge strong { display: block; font: 800 18px/1.15 var(--body); letter-spacing: -0.02em; }
 
-  /* tilted phone carousel */
-  .stage { perspective: 1400px; display: grid; justify-items: center; gap: 22px; }
-  .phone3d {
-    position: relative; width: min(310px, 74vw); aspect-ratio: 1284 / 2778;
-    border-radius: 48px; padding: 11px; background: #0d0b0a;
-    transform: rotateY(-16deg) rotateX(7deg) rotateZ(3deg);
-    box-shadow: -14px 0 0 -2px #3b342e, -30px 40px 70px rgba(24,20,16,.28), inset 0 0 0 1.5px #4a423b;
-    transition: transform .6s ease;
+  /* ══════════════════════════════════════════════════════════════
+     PHOTOREALISTIC iPHONE 16 PRO TITANIUM HARDWARE CHASSIS
+     ══════════════════════════════════════════════════════════════ */
+  .iphone-pro {
+    position: relative;
+    width: var(--phone-w, min(306px, 74vw));
+    aspect-ratio: 1284 / 2778;
+    border-radius: 52px;
+    padding: 3.5px;
+    background: linear-gradient(138deg, #8b8173 0%, #3f3a33 14%, #1b1917 34%, #595247 52%, #23201d 74%, #7c7264 90%, #423c34 100%);
+    box-shadow: 0 0 0 0.75px rgba(255, 244, 224, 0.36), 0 36px 90px rgba(0, 0, 0, 0.88), 0 0 80px var(--aura-b);
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: box-shadow 0.8s ease;
   }
-  .phone3d:hover { transform: rotateY(-8deg) rotateX(4deg) rotateZ(1.5deg); }
-  .screen { position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: hidden; background: #fff; }
-  .slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .45s ease; }
-  .slide.on { opacity: 1; }
+  .iphone-pro .hw-btn {
+    position: absolute; width: 3px; border-radius: 2px;
+    background: linear-gradient(180deg, #8a8072, #3c3730 50%, #6f665a);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 244, 224, 0.35); pointer-events: none;
+  }
+  .iphone-pro .hw-action { left: -3px; top: 18%; height: 26px; }
+  .iphone-pro .hw-vol-up { left: -3px; top: 25.5%; height: 46px; }
+  .iphone-pro .hw-vol-dn { left: -3px; top: 34.5%; height: 46px; }
+  .iphone-pro .hw-power  { right: -3px; top: 27%; height: 68px; }
+
+  .iphone-bezel {
+    position: relative; width: 100%; height: 100%; border-radius: 48.5px; padding: 7px;
+    background: #060608;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 4px rgba(0, 0, 0, 0.9);
+  }
+  /* Dynamic sapphire glass glare tied to 3D rotation */
+  .iphone-bezel::after {
+    content: ""; position: absolute; inset: 0; border-radius: 48.5px; pointer-events: none; z-index: 9;
+    background: linear-gradient(var(--glare-angle, 122deg), rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 18%, transparent 36%, transparent 78%, rgba(244, 196, 92, 0.09) 100%);
+  }
+  .iphone-screen { position: relative; width: 100%; height: 100%; border-radius: 41.5px; overflow: hidden; background: #08080b; }
+  .iphone-island {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 8;
+    width: 29%; height: 21px; border-radius: 999px; background: #040406;
+    box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.45); pointer-events: none;
+  }
+  .iphone-island::after {
+    content: ""; position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #3d5a80, #0c1322 55%, #04060a 100%);
+    box-shadow: inset 0 0 2px rgba(120, 180, 255, 0.45);
+  }
+
+  /* ══ STAGE 1: STICKY 3D iPHONE SHOWCASE WITH COLOR-MATCHED AMBIENT AURA ══ */
+  .hero-pin-track { position: relative; height: 340dvh; }
+  .hero-sticky { position: sticky; top: 0; height: 100dvh; display: flex; align-items: center; overflow: hidden; padding-top: 64px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); gap: clamp(28px, 5vw, 72px); align-items: center; width: 100%; }
+
+  .hero-left { position: relative; z-index: 3; }
+  .hero-left h1 { font-size: clamp(44px, 6vw, 82px); margin-top: 18px; line-height: 1.01; letter-spacing: -0.03em; }
+  .hero-left h1 em { font-style: italic; font-weight: 500; background: linear-gradient(115deg, #fff2ce 0%, #f4c45c 42%, #ff7654 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  .story-chapters { position: relative; margin-top: 22px; min-height: 92px; }
+  .story-chapter { position: absolute; inset: 0; opacity: 0; transform: translateY(14px); transition: opacity 0.45s var(--ease), transform 0.55s var(--ease); pointer-events: none; }
+  .story-chapter.active { opacity: 1; transform: none; pointer-events: auto; }
+  .story-chapter .ch-kicker { display: inline-flex; align-items: center; gap: 8px; font: 700 12px/1 var(--body); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .story-chapter p { font-size: clamp(16px, 1.5vw, 19px); color: var(--muted); max-width: 45ch; line-height: 1.58; }
+
+  .hero-scroll-rail { margin-top: 24px; display: flex; align-items: center; gap: 10px; }
+  .rail-step { position: relative; height: 4px; width: 44px; border-radius: 999px; background: rgba(255, 244, 224, 0.14); overflow: hidden; border: 0; padding: 0; cursor: pointer; }
+  .rail-step i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--coral)); border-radius: 999px; }
+  .rail-hint { margin-left: 8px; font: 600 12px/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+
+  .hero-stage { position: relative; perspective: 1800px; display: grid; place-items: center; }
+  /* Subconscious app-matched ambient aura behind iPhone */
+  .stage-aura {
+    position: absolute; width: 440px; height: 440px; border-radius: 50%;
+    background: radial-gradient(circle, var(--aura-a) 0%, var(--aura-b) 40%, transparent 72%);
+    filter: blur(56px); pointer-events: none; z-index: 0;
+    transition: background 0.9s ease;
+  }
+  .slide { position: absolute; inset: 0; margin: 0; opacity: 0; transform: scale(1.04); transition: opacity 0.45s var(--ease), transform 0.6s var(--ease); pointer-events: none; }
+  .slide.on { opacity: 1; transform: scale(1); pointer-events: auto; }
   .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .callout { position: absolute; left: var(--x); top: var(--y); height: calc(var(--len) + 40px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+
+  .callout { position: absolute; left: var(--x); top: var(--y); height: calc(var(--len) + 42px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; z-index: 6; animation: float-pill 3s ease-in-out infinite; }
+  @keyframes float-pill { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-4px); } }
   .callout.up { flex-direction: column-reverse; }
   .callout b {
-    font: 800 clamp(13px, 1.4vw, 16px)/1 var(--body); letter-spacing: .02em; white-space: nowrap;
-    color: #fff; background: #e0503c; padding: 10px 16px; border-radius: 999px;
-    box-shadow: 0 8px 20px rgba(224,80,60,.35);
+    display: inline-flex; align-items: center; gap: 7px; font: 800 12px/1 var(--body); letter-spacing: 0.06em; white-space: nowrap;
+    color: #fff; background: rgba(10, 9, 14, 0.9); border: 1px solid rgba(255, 107, 74, 0.8);
+    backdrop-filter: blur(12px); padding: 8px 14px; border-radius: 999px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), 0 0 22px rgba(255, 107, 74, 0.42);
   }
-  .callout i { display: block; flex: 1 1 auto; min-height: 12px; width: 2px; background: #e0503c; position: relative; }
-  .callout i::after { content: ""; position: absolute; left: 50%; bottom: -1px; width: 10px; height: 10px; border-right: 2px solid #e0503c; border-bottom: 2px solid #e0503c; transform: translateX(-50%) rotate(45deg); }
+  .callout b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 10px var(--coral); }
+  .callout i { display: block; flex: 1 1 auto; min-height: 14px; width: 2px; background: linear-gradient(180deg, var(--coral), rgba(255, 107, 74, 0.35)); position: relative; }
+  .callout i::after { content: ""; position: absolute; left: 50%; bottom: -1px; width: 9px; height: 9px; border-right: 2px solid var(--coral); border-bottom: 2px solid var(--coral); transform: translateX(-50%) rotate(45deg); }
   .callout.up i::after { bottom: auto; top: -1px; transform: translateX(-50%) rotate(-135deg); }
-  .phone3d::before { content: ""; position: absolute; top: 21px; left: 50%; translate: -50% 0; z-index: 3; width: 30%; height: 22px; border-radius: 20px; background: #0d0b0a; }
-  .carousel-nav { display: flex; align-items: center; gap: 14px; }
-  .carousel-nav button.arrow { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--line); color: var(--ink); font-size: 18px; cursor: pointer; }
-  .dots { display: flex; gap: 8px; }
-  .dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; }
-  .dots button[aria-current="true"] { background: var(--ink); }
-  .slide-caption { font-size: 14px; color: var(--dim); min-height: 1.6em; text-align: center; }
 
-  /* ── time maths ── */
-  .math { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-  .math h2, .steps-head h2, .inside h2, .founder h2 { font-size: clamp(32px, 4.4vw, 54px); margin-top: 12px; }
-  .math .lede { margin-top: 16px; }
-  .dial { background: var(--card); border: 1px solid var(--line); border-radius: 28px; padding: clamp(22px, 3vw, 36px); }
-  .dial label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 600; }
-  .dial output { font: 650 22px/1 var(--display); font-variant-numeric: tabular-nums; }
-  .dial input[type="range"] { width: 100%; margin: 18px 0 26px; accent-color: var(--coral); }
-  .result { border-top: 1px solid var(--line); padding-top: 22px; display: grid; gap: 6px; }
-  .result .big { font: italic 650 clamp(54px, 8vw, 96px)/1 var(--display); color: var(--coral); font-variant-numeric: tabular-nums; }
-  .result .unit { font-weight: 600; }
-  .result .fine { color: var(--dim); font-size: 14px; }
+  /* ── Frosted Spotlight Glass Card + Animated Conic Light-Beam Perimeter ── */
+  .glow-card {
+    position: relative; border-radius: 28px;
+    background: linear-gradient(180deg, rgba(16, 14, 21, 0.76) 0%, rgba(10, 9, 13, 0.66) 100%);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%);
+    overflow: hidden; transition: border-color 0.35s ease;
+  }
+  .glow-card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(244, 196, 92, 0.14), transparent 55%);
+    opacity: 0; transition: opacity 0.35s ease;
+  }
+  .glow-card:hover::before { opacity: 1; }
+  .glow-card:hover { border-color: rgba(244, 196, 92, 0.32); }
+  .glow-card > * { position: relative; z-index: 1; }
 
-  /* ── colour band ── */
-  .band { position: relative; color: var(--on-photo); background: var(--night); isolation: isolate; overflow: hidden; text-align: center; padding-block: clamp(110px, 16vw, 200px); }
-  .band img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: grayscale(var(--g, 1)); }
-  .band::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(14,11,9,.42); }
-  .band .lines { display: grid; font: italic 600 clamp(28px, 5.2vw, 64px)/1.2 var(--display); text-wrap: balance; }
-  .band .lines span { grid-area: 1 / 1; transition: opacity .5s ease, transform .5s ease; }
-  .band .after { opacity: 0; transform: translateY(10px); color: #f3d9a4; }
-  .band.lit .before { opacity: 0; transform: translateY(-10px); }
-  .band.lit .after { opacity: 1; transform: none; }
+  /* Subconscious Luxury Detail: 1px Spinning Specular Gold Light-Beam Border */
+  .beam-card {
+    position: relative;
+    border-radius: 30px;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--beam-angle),
+      rgba(255, 242, 220, 0.08) 0deg,
+      rgba(255, 242, 220, 0.08) 290deg,
+      rgba(244, 196, 92, 0.75) 330deg,
+      rgba(255, 107, 74, 0.65) 350deg,
+      rgba(255, 242, 220, 0.08) 360deg
+    );
+    animation: spin-beam 7s linear infinite;
+  }
+  @keyframes spin-beam { to { --beam-angle: 360deg; } }
+  .beam-card > .glow-card { border-radius: 29px; border-color: transparent; }
 
-  /* ── steps ── */
-  .steps-head { max-width: 640px; }
-  .steps { display: grid; gap: clamp(48px, 7vw, 88px); margin-top: clamp(40px, 6vw, 72px); }
-  .step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 6vw, 88px); }
-  .step:nth-child(even) > :first-child { order: 2; }
-  .step .n { font: italic 650 64px/1 var(--display); color: var(--gold); }
-  .step h3 { font-size: clamp(26px, 3vw, 36px); margin-top: 10px; }
-  .step p { color: var(--dim); margin-top: 12px; max-width: 46ch; }
-  .visual { display: flex; justify-content: center; gap: 16px; }
-  .flat { width: min(250px, 62vw); aspect-ratio: 1284 / 2778; border-radius: 38px; padding: 9px; background: #0d0b0a; box-shadow: 0 24px 50px rgba(24,20,16,.2); flex-shrink: 0; }
-  .flat img, .flat video { width: 100%; height: 100%; object-fit: cover; border-radius: 30px; display: block; background: var(--paper); }
-  .visual .flat.small { width: min(200px, 42vw); }
-  .clip-card { width: min(300px, 78vw); aspect-ratio: 360 / 580; border-radius: 26px; overflow: hidden; background: #1a1613; box-shadow: 0 24px 50px rgba(24,20,16,.22); }
-  .clip-card video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* ── CALCULATOR ── */
+  .math-grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: clamp(32px, 5vw, 68px); align-items: center; }
+  .math-copy .lede { margin-top: 18px; }
+  .math-stats-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+  .mini-stat { padding: 18px 20px; border-radius: 20px; background: rgba(12, 11, 16, 0.68); backdrop-filter: blur(16px); border: 1px solid var(--border); }
+  .mini-stat strong { display: block; font: 600 28px/1.1 var(--display); color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+  .mini-stat span { display: block; margin-top: 5px; font-size: 13px; color: var(--muted); }
 
-  /* ── inside ── */
-  .inside { background: var(--card); border-block: 1px solid var(--line); }
-  .inside-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(32px, 6vw, 96px); align-items: start; }
-  .features { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 32px; }
-  .features li { border-top: 1px solid var(--line); padding-top: 16px; min-width: 0; }
-  .features strong { display: block; font-size: 16px; }
-  .features span { display: block; color: var(--dim); font-size: 14.5px; margin-top: 4px; }
-  .soon { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .soon .label { font-weight: 600; margin-right: 4px; }
-  .chip { border: 1px dashed var(--gold); color: var(--ink); border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 600; }
-  .inside .sticky { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 32px); display: grid; justify-items: center; }
-  .phone-tabs { display: flex; justify-content: center; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
-  .phone-tabs button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: 600 13px/1 var(--body); cursor: pointer; }
-  .phone-tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  .demo-slot { position: relative; width: 100%; height: 100%; }
-  .demo-slot > * { position: absolute; inset: 0; }
+  .dial-card { padding: clamp(26px, 3.4vw, 40px); }
+  .dial-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .dial-head label { font-weight: 600; font-size: 15px; color: var(--muted); }
+  .dial-head output { font: 600 30px/1 var(--display); color: var(--gold-bright); font-variant-numeric: tabular-nums; }
 
-  /* ── founder ── */
-  .founder-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
-  .founder .lede { margin-top: 16px; }
-  .reel { position: relative; width: min(300px, 78vw); aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; background: #0d0b0a; box-shadow: 0 24px 50px rgba(0,0,0,.25); justify-self: center; }
+  input[type="range"].gold-range {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 6px; margin: 22px 0 28px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--coral) var(--pct, 33%), rgba(255, 255, 255, 0.12) var(--pct, 33%)); cursor: pointer;
+  }
+  input[type="range"].gold-range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff8e6, #f4c45c 65%, #c98620);
+    border: 2px solid #050507; box-shadow: 0 0 20px rgba(244, 196, 92, 0.85);
+  }
+  .dial-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
+  .dial-result .big { font: italic 600 clamp(58px, 7.5vw, 90px)/0.95 var(--display); color: var(--coral); text-shadow: 0 0 40px rgba(255, 107, 74, 0.42); font-variant-numeric: tabular-nums; }
+  .dial-result .unit { font-weight: 600; font-size: 16px; color: var(--ink); max-width: 24ch; line-height: 1.35; }
+
+  .year-matrix-wrap { margin-top: 20px; }
+  .year-matrix-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--dim); margin-bottom: 12px; }
+  .year-matrix-head .legend { display: inline-flex; align-items: center; gap: 6px; color: var(--coral); font-weight: 600; }
+  .year-matrix-head .legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 8px var(--coral); display: inline-block; }
+  .year-matrix { display: grid; grid-template-columns: repeat(25, 1fr); gap: 5px; }
+  .day-dot { aspect-ratio: 1; border-radius: 3px; background: rgba(255, 244, 224, 0.08); transition: background 0.2s ease, box-shadow 0.2s ease; }
+  .day-dot.lost { background: linear-gradient(135deg, #ff9673, #ff5636); box-shadow: 0 0 9px rgba(255, 107, 74, 0.72); }
+
+  /* ══ STAGE 2: ZOOM-INTO-IMAGE PORTAL ══ */
+  .portal-track { position: relative; height: 280dvh; padding: 0; }
+  .portal-sticky { position: sticky; top: 0; height: 100dvh; display: grid; place-items: center; overflow: hidden; }
+  .portal-frame {
+    position: relative; width: 100vw; height: 100dvh; overflow: hidden;
+    will-change: clip-path;
+    clip-path: inset(24% 30% 24% 30% round 42px);
+  }
+  .portal-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(0.45) contrast(1.08); will-change: transform, filter; }
+  .portal-frame::after { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 50%, rgba(5, 5, 7, 0.12), rgba(5, 5, 7, 0.65)); pointer-events: none; }
+  .portal-copy { position: relative; z-index: 3; text-align: center; padding-inline: var(--gutter); width: 100%; height: 100%; display: grid; place-items: center; }
+  .portal-line { grid-area: 1 / 1; max-width: 18ch; font: italic 600 clamp(34px, 6.2vw, 82px)/1.06 var(--display); text-wrap: balance; text-shadow: 0 16px 54px rgba(0, 0, 0, 0.75); will-change: transform, opacity; }
+  .portal-line.l1 { color: rgba(248, 244, 236, 0.92); }
+  .portal-line.l2 { color: #ffebb8; opacity: 0; text-shadow: 0 0 50px rgba(244, 196, 92, 0.6), 0 14px 44px rgba(0, 0, 0, 0.78); }
+  .portal-sub { position: absolute; bottom: clamp(32px, 5vh, 56px); left: 50%; transform: translateX(-50%); z-index: 4; font: 600 12.5px/1 var(--body); letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255, 244, 224, 0.75); background: rgba(5, 5, 7, 0.5); border: 1px solid rgba(255, 244, 224, 0.18); backdrop-filter: blur(10px); padding: 9px 16px; border-radius: 999px; }
+
+  /* ══ STAGE 3: HORIZONTAL SCROLL GALLERY ══ */
+  .hscroll-track { position: relative; height: 320dvh; padding: 0; }
+  .hscroll-sticky { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding-top: 56px; }
+  .hscroll-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: clamp(22px, 3vh, 36px); }
+  .hscroll-counter { font: 600 13px/1 var(--body); letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hscroll-viewport { width: 100%; overflow: visible; }
+  .hscroll-rail { display: flex; gap: clamp(22px, 3vw, 40px); padding-inline: max(var(--gutter), calc((100vw - var(--col)) / 2 + var(--gutter))); will-change: transform; }
+  .hpanel {
+    flex: 0 0 min(820px, 84vw); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+    gap: clamp(24px, 3.5vw, 48px); padding: clamp(26px, 3.4vw, 44px); border-radius: 32px;
+    background: linear-gradient(155deg, rgba(18, 16, 24, 0.84), rgba(10, 9, 14, 0.72));
+    border: 1px solid rgba(255, 242, 220, 0.12); backdrop-filter: blur(22px);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65);
+  }
+  .hpanel-num { display: inline-block; font: italic 600 54px/1 var(--display); background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hpanel h3 { font-size: clamp(24px, 2.7vw, 34px); margin-top: 10px; }
+  .hpanel p { color: var(--muted); margin-top: 12px; font-size: 15.5px; max-width: 36ch; }
+  .hpanel-media { display: flex; align-items: center; gap: 14px; }
+  .hpanel .iphone-pro { --phone-w: min(215px, 44vw); border-radius: 38px; padding: 3px; }
+  .hpanel .iphone-bezel { border-radius: 35px; padding: 5px; }
+  .hpanel .iphone-screen { border-radius: 30px; }
+  .hpanel .iphone-island { top: 8px; height: 15px; width: 30%; }
+  .hpanel .iphone-screen img, .hpanel .iphone-screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .clip-card { width: min(230px, 50vw); aspect-ratio: 360 / 580; border-radius: 28px; padding: 6px; background: linear-gradient(145deg, rgba(244, 196, 92, 0.32), rgba(255, 255, 255, 0.06)); box-shadow: 0 26px 60px rgba(0, 0, 0, 0.72); }
+  .clip-card video { width: 100%; height: 100%; object-fit: cover; border-radius: 22px; display: block; }
+  .hscroll-bar-wrap { margin-top: clamp(20px, 3vh, 32px); height: 3px; border-radius: 999px; background: rgba(255, 244, 224, 0.1); overflow: hidden; }
+  .hscroll-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), var(--coral)); box-shadow: 0 0 12px var(--gold); }
+
+  /* ── BENTO GRID ── */
+  .inside { border-top: 1px solid var(--border); }
+  .bento-head { max-width: 700px; margin-bottom: clamp(36px, 5vw, 56px); }
+  .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+  .bento-card { padding: 26px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+  .bento-card h3 { font-family: var(--body); font-weight: 700; font-size: 18px; letter-spacing: -0.015em; line-height: 1.25; }
+  .bento-card p { color: var(--muted); font-size: 14.5px; line-height: 1.55; margin-top: 6px; }
+  .bento-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(244, 196, 92, 0.1); border: 1px solid rgba(244, 196, 92, 0.25); color: var(--gold); margin-bottom: 12px; }
+  .bento-icon svg { width: 20px; height: 20px; }
+  .span-6 { grid-column: span 6; }
+  .span-4 { grid-column: span 4; }
+
+  .bento-shield { display: grid; grid-template-columns: minmax(0, 1fr) 164px; align-items: center; gap: 20px; }
+  .bento-shield img {
+    width: 164px; height: 164px; object-fit: cover; mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 54%, transparent 80%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 54%, transparent 80%);
+    filter: contrast(1.12) brightness(1.06) drop-shadow(0 0 28px rgba(244, 196, 92, 0.3));
+  }
+
+  .bw-preview { margin-top: 10px; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.45); }
+  .bw-photo-wrap { position: relative; height: 140px; overflow: hidden; }
+  .bw-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 0.55s var(--ease), transform 0.55s var(--ease); }
+  .bw-photo-wrap.mono img { filter: grayscale(1) contrast(0.9) brightness(0.82); transform: scale(1.03); }
+  .bw-status { position: absolute; left: 12px; bottom: 10px; font: 700 11px/1 var(--body); letter-spacing: 0.08em; text-transform: uppercase; padding: 6px 10px; border-radius: 999px; background: rgba(5, 5, 7, 0.78); border: 1px solid rgba(255, 242, 220, 0.22); backdrop-filter: blur(8px); color: var(--ink); }
+  .bw-box { padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .bw-label { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .bw-label small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .ios-switch { position: relative; width: 50px; height: 28px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.16); cursor: pointer; transition: background 0.25s ease; flex-shrink: 0; }
+  .ios-switch[aria-pressed="true"] { background: var(--gold); }
+  .ios-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); transition: transform 0.25s var(--ease); }
+  .ios-switch[aria-pressed="true"]::after { transform: translateX(22px); }
+
+  .soon-bar { margin-top: 22px; padding: 20px 24px; border-radius: 22px; background: rgba(12, 11, 16, 0.65); backdrop-filter: blur(16px); border: 1px dashed rgba(244, 196, 92, 0.28); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+  .soon-bar .label { font-weight: 700; font-size: 13px; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; margin-right: 6px; }
+  .chip { background: rgba(244, 196, 92, 0.08); border: 1px solid rgba(244, 196, 92, 0.24); color: var(--ink); border-radius: 999px; padding: 7px 14px; font-size: 13px; font-weight: 600; }
+
+  /* ── Founder ── */
+  .founder-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(32px, 6vw, 84px); align-items: center; }
+  .reel { position: relative; width: min(304px, 78vw); aspect-ratio: 9 / 16; border-radius: 30px; overflow: hidden; background: #0b0a0e; border: 1px solid rgba(255, 240, 205, 0.18); box-shadow: 0 32px 72px rgba(0, 0, 0, 0.78), 0 0 46px rgba(244, 196, 92, 0.12); justify-self: center; }
   .reel video { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .reel .play { position: absolute; inset: 0; display: grid; place-items: center; border: 0; cursor: pointer; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,.55)); color: #fff; font: 700 14px/1 var(--body); }
-  .reel .play span { display: inline-flex; align-items: center; gap: 8px; background: rgba(15,12,10,.6); backdrop-filter: blur(8px); padding: 12px 18px; border-radius: 999px; }
+  .reel .play { position: absolute; inset: 0; display: grid; place-items: center; border: 0; cursor: pointer; background: linear-gradient(180deg, rgba(5, 5, 7, 0.08) 40%, rgba(5, 5, 7, 0.8) 100%); color: #fff; font: 700 14px/1 var(--body); }
+  .reel .play span { display: inline-flex; align-items: center; gap: 10px; background: rgba(12, 11, 16, 0.8); border: 1px solid rgba(244, 196, 92, 0.48); backdrop-filter: blur(12px); padding: 13px 20px; border-radius: 999px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 26px rgba(244, 196, 92, 0.28); }
   .reel.playing .play { display: none; }
+  .founder-copy .lede { margin-top: 18px; }
 
-  /* ── family ── */
-  .family { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
-  .family h2 { font-size: clamp(30px, 4vw, 48px); margin-top: 12px; }
-  .family ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; counter-reset: f; }
-  .family li { counter-increment: f; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
-  .family li::before { content: counter(f); font: italic 650 26px/1 var(--display); color: var(--gold); }
-  .family li p { color: var(--dim); }
-  .tag { display: inline-block; margin-left: 10px; vertical-align: middle; font: 700 11px/1 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--coral); border: 1px solid var(--coral); border-radius: 999px; padding: 5px 9px; }
+  /* ── Family ── */
+  .family-card { padding: clamp(28px, 4.5vw, 56px); display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .tag { display: inline-block; margin-left: 10px; vertical-align: middle; font: 700 11px/1 var(--body); letter-spacing: 0.1em; text-transform: uppercase; color: var(--coral); background: rgba(255, 107, 74, 0.16); border: 1px solid rgba(255, 107, 74, 0.36); border-radius: 999px; padding: 6px 11px; }
+  .family-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; counter-reset: f; }
+  .family-list li { counter-increment: f; display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 14px; padding: 18px 20px; border-radius: 20px; background: rgba(255, 248, 236, 0.03); border: 1px solid var(--border); }
+  .family-list li::before { content: "0" counter(f); font: italic 600 24px/1 var(--display); color: var(--gold); padding-top: 2px; }
+  .family-list strong { display: block; font-size: 16px; }
+  .family-list p { color: var(--muted); font-size: 14.5px; margin-top: 4px; }
 
-  /* ── faq ── */
-  .faq h2 { font-size: clamp(30px, 4vw, 48px); }
-  .faq-list { margin-top: 28px; border-top: 1px solid var(--line); max-width: 780px; }
-  details { border-bottom: 1px solid var(--line); }
-  summary { cursor: pointer; list-style: none; padding: 20px 36px 20px 0; position: relative; font-weight: 600; font-size: 17px; }
+  /* ── FAQ ── */
+  .faq-list { margin-top: 32px; display: grid; gap: 12px; max-width: 820px; }
+  details { border-radius: 20px; background: rgba(12, 11, 16, 0.68); backdrop-filter: blur(16px); border: 1px solid var(--border); padding: 0 24px; transition: border-color 0.25s ease, background 0.25s ease; }
+  details[open] { background: rgba(18, 16, 22, 0.82); border-color: rgba(244, 196, 92, 0.32); }
+  summary { cursor: pointer; list-style: none; padding: 22px 38px 22px 0; position: relative; font-weight: 600; font-size: 17px; }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; position: absolute; right: 4px; top: 16px; font: 500 26px/1 var(--display); color: var(--coral); transition: transform .2s ease; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details p, details ol { color: var(--dim); padding-bottom: 20px; max-width: 64ch; }
-  details ol { padding-left: 20px; margin: 0; display: grid; gap: 6px; }
+  summary::after { content: "+"; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); font: 400 26px/1 var(--body); color: var(--gold); transition: transform 0.25s var(--ease); }
+  details[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+  details p, details ol { color: var(--muted); padding-bottom: 22px; max-width: 64ch; font-size: 15.5px; }
+  details ol { padding-left: 20px; margin: 0; display: grid; gap: 8px; }
+  details a { color: var(--gold-bright); text-underline-offset: 3px; }
 
-  /* ── closing ── */
-  .closing { text-align: center; }
-  .closing h2 { font-size: clamp(36px, 6vw, 72px); }
+  /* ══════════════════════════════════════════════════════════════
+     STAGE 4: SOLO INTERACTIVE 3D OLOI CHRONOMETER ("LOVE OF THE GAME")
+     Full-viewport pure 3D inspection — drag to spin, pulse to shatter Reels!
+     ══════════════════════════════════════════════════════════════ */
+  .solo-3d-section {
+    position: relative;
+    min-height: 92svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: clamp(56px, 8svh, 88px);
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .solo-3d-section:active { cursor: grabbing; }
+  .solo-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    pointer-events: none;
+  }
+  .solo-clock-readout {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .solo-clock-readout small {
+    display: block;
+    font: 700 11px/1 var(--body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .solo-clock-readout strong {
+    display: block;
+    margin-top: 6px;
+    font: 500 clamp(26px, 3vw, 38px)/1 var(--display);
+    color: var(--ink);
+    text-shadow: 0 0 28px rgba(244, 196, 92, 0.35);
+  }
+  .solo-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .solo-hint {
+    font: 600 12.5px/1.4 var(--body);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(10, 9, 14, 0.65);
+    border: 1px solid rgba(255, 242, 220, 0.12);
+    backdrop-filter: blur(12px);
+    padding: 10px 16px;
+    border-radius: 999px;
+    pointer-events: none;
+  }
+  .pulse-btn {
+    border: 1px solid rgba(244, 196, 92, 0.48);
+    background: rgba(244, 196, 92, 0.12);
+    color: var(--gold-bright);
+    border-radius: 999px;
+    padding: 11px 20px;
+    font: 700 13px/1 var(--body);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 24px rgba(244, 196, 92, 0.22);
+    transition: transform 0.2s var(--ease), background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pulse-btn:hover {
+    transform: translateY(-2px);
+    background: rgba(244, 196, 92, 0.22);
+    box-shadow: 0 0 34px rgba(244, 196, 92, 0.45);
+  }
+
+  /* ── Closing CTA ── */
+  .closing { text-align: center; padding-block: clamp(48px, 7vw, 108px) clamp(88px, 11vw, 140px); }
+  .closing-box {
+    position: relative; padding: clamp(52px, 7.5vw, 94px) clamp(24px, 5vw, 56px); border-radius: 35px;
+    background: radial-gradient(70% 80% at 50% 0%, rgba(244, 196, 92, 0.16), transparent 72%), rgba(10, 9, 14, 0.72);
+    backdrop-filter: blur(22px);
+  }
+  .closing-icon { width: 80px; height: 80px; border-radius: 22px; margin: 0 auto 26px; display: block; box-shadow: 0 20px 52px rgba(244, 196, 92, 0.48), 0 0 0 1px rgba(255, 240, 198, 0.45); }
+  .closing h2 { font-size: clamp(38px, 6.2vw, 74px); }
+  .closing .lede { margin: 16px auto 0; }
   .closing .badges { justify-content: center; }
-  footer { padding-block: 32px; color: var(--dim); font-size: 14px; border-top: 1px solid var(--line); }
-  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
-  footer nav { display: flex; flex-wrap: wrap; gap: 18px; }
 
-  @media (max-width: 820px) {
-    .hero-grid { grid-template-columns: minmax(0, 1fr); text-align: center; }
-    .hero .sub { margin-inline: auto; }
-    .badges { justify-content: center; }
-    .phone3d { transform: rotateY(-10deg) rotateX(5deg) rotateZ(2deg); }
-    .math, .inside-grid, .founder-grid, .family, .step { grid-template-columns: minmax(0, 1fr); }
-    .step:nth-child(even) > :first-child { order: 0; }
-    .inside .sticky { position: static; }
-    .features { grid-template-columns: minmax(0, 1fr); }
+  /* ── Footer ── */
+  footer { padding-block: 36px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); background: rgba(5, 5, 7, 0.84); backdrop-filter: blur(14px); }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+  footer a { text-decoration: none; transition: color 0.2s ease; }
+  footer a:hover { color: var(--ink); }
+
+  /* ── Responsive (Tablet & iPhone / Android Mobile-First Polish) ── */
+  @media (max-width: 960px) {
+    .hero-pin-track { height: 270dvh; }
+    .hero-sticky { padding-top: calc(env(safe-area-inset-top, 0px) + 62px); padding-bottom: 12px; align-items: center; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr); text-align: center; gap: 10px; }
+    .hero-left .eyebrow { padding: 6px 11px; font-size: 10px; }
+    .hero-left h1 { font-size: clamp(26px, 7vw, 42px); margin-top: 8px; line-height: 1.02; }
+    .story-chapters { margin-top: 8px; min-height: 54px; }
+    .story-chapter .ch-kicker { font-size: 10.5px; margin-bottom: 4px; }
+    .story-chapter p { margin-inline: auto; font-size: 13.5px; line-height: 1.4; }
+    .badges { margin-top: 12px; gap: 8px; justify-content: center; }
+    .hero-scroll-rail { margin-top: 10px; justify-content: center; }
+    /* Height-driven iPhone sizing guarantees ZERO bottom clipping even on compact Safari viewports */
+    #hero-phone.iphone-pro {
+      width: auto;
+      height: clamp(220px, 39dvh, 340px);
+      aspect-ratio: 1284 / 2778;
+      border-radius: 30px;
+      padding: 2.5px;
+    }
+    #hero-phone .hw-action { height: 14px; }
+    #hero-phone .hw-vol-up, #hero-phone .hw-vol-dn { height: 24px; }
+    #hero-phone .hw-power { height: 34px; }
+    #hero-phone .iphone-bezel { border-radius: 27.5px; padding: 4px; }
+    #hero-phone .iphone-screen { border-radius: 23.5px; }
+    #hero-phone .iphone-island { top: 6px; height: 11px; }
+    #hero-phone .iphone-island::after { width: 5px; height: 5px; right: 4px; }
+    .callout b { font-size: 9.5px; padding: 5px 9px; }
+    .stage-aura { width: 240px; height: 240px; }
+    .math-grid, .founder-grid, .family-card { grid-template-columns: minmax(0, 1fr); }
+    .span-6, .span-4 { grid-column: span 12; }
+    .bento-shield { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; }
+    .bento-shield .bento-icon { margin-inline: auto; }
+    .bento-shield img { width: 136px; height: 136px; }
+    /* Horizontal gallery 01–04 sized strictly by viewport height so nothing ever clips */
+    .hscroll-track { height: 280dvh; }
+    .hscroll-sticky {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 64px);
+      padding-bottom: 16px;
+      justify-content: space-between;
+    }
+    .hscroll-header { margin-bottom: 6px; align-items: center; }
+    .hscroll-header .eyebrow { padding: 5px 10px; font-size: 10px; }
+    .hscroll-header .section-title { font-size: clamp(20px, 5.5vw, 28px) !important; margin-top: 6px !important; }
+    .hpanel {
+      flex: 0 0 86vw;
+      grid-template-columns: minmax(0, 1fr);
+      text-align: center;
+      gap: 10px;
+      padding: 16px 16px;
+      border-radius: 24px;
+    }
+    .hpanel-num { font-size: 28px; }
+    .hpanel h3 { font-size: 18px; margin-top: 4px; }
+    .hpanel p { margin-inline: auto; font-size: 13px; line-height: 1.42; margin-top: 6px; }
+    .hpanel-media { justify-content: center; }
+    .hpanel .iphone-pro {
+      width: auto;
+      height: clamp(175px, 31dvh, 250px);
+      aspect-ratio: 1284 / 2778;
+      border-radius: 24px;
+      padding: 2px;
+    }
+    .hpanel .iphone-bezel { border-radius: 22px; padding: 3.5px; }
+    .hpanel .iphone-screen { border-radius: 18.5px; }
+    .hpanel .iphone-island { top: 5px; height: 9px; }
+    .hpanel .iphone-island::after { width: 4px; height: 4px; right: 3px; }
+    .clip-card {
+      width: auto;
+      height: clamp(175px, 31dvh, 250px);
+      aspect-ratio: 360 / 580;
+      border-radius: 20px;
+      padding: 4px;
+    }
+    .clip-card video { border-radius: 16px; }
+    .hscroll-bar-wrap { margin-top: 8px; }
+    .solo-clock-readout { text-align: left; }
+    .solo-3d-section { min-height: 86dvh; padding-block: 80px 32px; }
+  }
+  @media (max-width: 640px) {
+    .nav { padding: 7px 8px 7px 12px; gap: 8px; }
+    .brand { font-size: 19px; gap: 8px; }
+    .brand img { width: 28px; height: 28px; }
+    .nav-links, .sound-pill span.txt { display: none; }
+    .sound-pill { padding: 9px 11px; }
+    .btn-gold { padding: 10px 15px; font-size: 13px; }
+    .badges { flex-wrap: nowrap; }
+    .badge { min-width: 0; flex: 1 1 0; padding: 10px 12px; gap: 9px; border-radius: 14px; }
+    .badge svg { width: 20px; height: 20px; }
+    .badge small { font-size: 9.5px; }
+    .badge strong { font-size: 14px; }
+    .rail-hint { display: none; }
+    .year-matrix { grid-template-columns: repeat(19, 1fr); gap: 3.5px; }
+    .math-stats-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .mini-stat { padding: 14px; }
+    .mini-stat strong { font-size: 22px; }
+    .solo-bottom { flex-direction: column; align-items: stretch; text-align: center; }
+    .pulse-btn { width: 100%; padding: 14px 20px; }
+    .closing-box { padding: 40px 20px; }
+    .closing .badges { flex-wrap: wrap; }
+    .closing .badge { flex: 1 1 150px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .slide, .band .lines span, .phone3d { transition: none; }
+    .preloader { display: none; }
+    .line-mask > span, [data-reveal] { opacity: 1; transform: none; }
   }
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <nav class="nav" aria-label="Principal">
-    <a class="brand" href="#top" id="top"><img src="media/oloi-icon.png" alt="">Oloi</a>
-    <a class="pill-link" href="https://apps.apple.com/br/app/oloi/id6811489489" target="_blank" rel="noopener">Baixar</a>
-  </nav>
+<canvas id="webgl-canvas" aria-hidden="true"></canvas>
+
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader-inner">
+    <div class="preloader-brand">
+      <img src="media/oloi-icon.png" alt="">
+      <span>Oloi</span>
+    </div>
+    <div class="preloader-bar"><div class="preloader-fill" id="preloader-fill"></div></div>
+    <div class="preloader-num" id="preloader-num">00%</div>
+  </div>
 </div>
 
-<header class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <p class="eyebrow">Já na App Store</p>
-      <h1>Instagram sem Reels. <em>YouTube sem Shorts.</em></h1>
-      <p class="sub">Suas conversas, seus amigos e os Stories continuam. O feed infinito fica de fora, e o tempo que ele comia volta pra você.</p>
-      <div class="badges">
-        <a class="badge" href="https://apps.apple.com/br/app/oloi/id6811489489" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.4-4.1zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
-          <span><small>Baixar na</small><strong>App Store</strong></span>
-        </a>
-        <a class="badge" href="#android">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34a853" d="M4 2.5l10.6 9.5L4 21.5c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1z"/><path fill="#fbbc04" d="M18 8.9l-3.4 3.1L18 15.1l3.1-1.8c.9-.5.9-1.9 0-2.4L18 8.9z"/><path fill="#ea4335" d="M4 21.5l10.6-9.5L18 15.1 5.6 22c-.5.3-1.1.2-1.6-.5z"/><path fill="#4285f4" d="M4 2.5c.5-.7 1.1-.8 1.6-.5L18 8.9 14.6 12 4 2.5z"/></svg>
-          <span><small>Android · teste fechado</small><strong>Google Play</strong></span>
-        </a>
-      </div>
-      <p class="meta">Grátis pra baixar.</p>
-    </div>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-    <div class="stage">
-      <div class="phone3d" id="carousel" aria-roledescription="carrossel" aria-label="Telas do Oloi">
-        <div class="screen">
-          <figure class="slide on" data-caption="O Instagram dentro do Oloi: feed, Stories e mensagens. A aba Reels não existe.">
-            <img src="media/shot_instagram.jpg" alt="Feed do Instagram dentro do Oloi, sem a aba Reels na barra de baixo">
-            <span class="callout" style="--x: 46%; --y: 74%; --len: 13%"><b>SEM REELS</b><i></i></span>
-          </figure>
-          <figure class="slide" data-caption="O YouTube também: vídeos e inscrições, sem a aba Shorts.">
-            <img src="media/shot_youtube.jpg" alt="YouTube dentro do Oloi, sem a aba Shorts" loading="lazy">
-            <span class="callout" style="--x: 32%; --y: 74%; --len: 13%"><b>SEM SHORTS</b><i></i></span>
-          </figure>
-          <figure class="slide" data-caption="Quanto tempo você passou em cada app hoje, medido pelo próprio Oloi.">
-            <img src="media/shot_home.jpg" alt="Tela inicial do Oloi com o tempo no Instagram hoje" loading="lazy">
-            <span class="callout up" style="--x: 50%; --y: 30%; --len: 7%"><b>SEU TEMPO HOJE</b><i></i></span>
-          </figure>
-          <figure class="slide" data-caption="O app de verdade fica trancado pelo Tempo de Uso da Apple.">
-            <img src="media/shot_bloqueio.jpg" alt="Tela de bloqueio de apps do Oloi" loading="lazy">
-            <span class="callout up" style="--x: 50%; --y: 26%; --len: 9%"><b>TRANCADO DE VERDADE</b><i></i></span>
-          </figure>
-        </div>
+<div class="site-layer">
+  <div class="nav-shell">
+    <nav class="nav" id="navbar" aria-label="Principal">
+      <a class="brand" href="#top" id="top" data-cursor="INÍCIO">
+        <img src="media/oloi-icon.png" alt="Ícone do Oloi">
+        <span>Oloi</span>
+      </a>
+      <div class="nav-links">
+        <a href="#conta">A conta</a>
+        <a href="#portal">A virada</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#tempo-3d">3D</a>
       </div>
-      <div class="carousel-nav">
-        <button class="arrow" type="button" id="prev" aria-label="Tela anterior">‹</button>
-        <div class="dots" id="dots"></div>
-        <button class="arrow" type="button" id="next" aria-label="Próxima tela">›</button>
+      <div class="nav-actions">
+        <button type="button" class="sound-pill" id="sound-toggle" aria-pressed="false" aria-label="Ativar sons sutis de interface" data-cursor="SOM">
+          <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="txt">Som</span>
+        </button>
+        <a class="btn-gold magnetic" href="https://apps.apple.com/br/app/oloi/id6811489489" target="_blank" rel="noopener" data-cursor="BAIXAR">Baixar grátis</a>
       </div>
-      <p class="slide-caption" id="caption" aria-live="polite">O Instagram dentro do Oloi: feed, Stories e mensagens. A aba Reels não existe.</p>
-    </div>
+    </nav>
   </div>
-</header>
 
-<main>
-  <section style="padding-top: clamp(24px, 4vw, 48px)">
-    <div class="wrap math">
-      <div>
-        <p class="eyebrow">A conta que ninguém faz</p>
-        <h2>Quanto o feed leva de você por ano?</h2>
-        <p class="lede">Arraste até o seu tempo médio por dia em Reels, Shorts e TikTok. A conta é a mesma que o Oloi mostra no primeiro minuto de uso.</p>
-      </div>
-      <div class="dial">
-        <label for="hours">Horas por dia <output id="hours-out" for="hours">3 h</output></label>
-        <input id="hours" type="range" min="0.5" max="8" step="0.5" value="3">
-        <div class="result">
-          <span class="big" id="days">46</span>
-          <span class="unit">dias inteiros por ano, acordado, olhando a tela</span>
-          <span class="fine" id="decade">Em 10 anos, 1,3 ano da sua vida.</span>
+  <!-- ══ STAGE 1: STICKY SCROLL-DRIVEN 3D iPHONE SHOWCASE ══ -->
+  <header class="hero-pin-track" id="hero-track">
+    <div class="hero-sticky">
+      <div class="wrap hero-grid">
+        <div class="hero-left">
+          <span class="eyebrow live"><span class="dot"></span>Já na App Store</span>
+          <h1>
+            <span class="line-mask d1"><span>Instagram sem Reels.</span></span><br>
+            <span class="line-mask d2"><span><em>YouTube sem Shorts.</em></span></span>
+          </h1>
+
+          <div class="story-chapters" aria-live="polite">
+            <div class="story-chapter active" data-ch="0">
+              <span class="ch-kicker">01 · Instagram limpo</span>
+              <p>Suas conversas, seus amigos e os Stories continuam. A aba Reels desaparece, e o feed infinito fica de fora.</p>
+            </div>
+            <div class="story-chapter" data-ch="1">
+              <span class="ch-kicker">02 · YouTube sem armadilha</span>
+              <p>Busque o vídeo que você veio assistir, acompanhe suas inscrições — sem a aba Shorts puxando você pra baixo.</p>
+            </div>
+            <div class="story-chapter" data-ch="2">
+              <span class="ch-kicker">03 · Seu tempo em tempo real</span>
+              <p>Veja quantos minutos você realmente passou hoje em cada app, medido direto pelo próprio Oloi.</p>
+            </div>
+            <div class="story-chapter" data-ch="3">
+              <span class="ch-kicker">04 · Trancado no sistema</span>
+              <p>O app oficial fica bloqueado pelo Tempo de Uso da Apple. Não depende de força de vontade.</p>
+            </div>
+          </div>
+
+          <div class="badges">
+            <a class="badge primary magnetic" href="https://apps.apple.com/br/app/oloi/id6811489489" target="_blank" rel="noopener" data-cursor="iOS">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.4-4.1zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
+              <span><small>Baixar na</small><strong>App Store</strong></span>
+            </a>
+            <a class="badge secondary magnetic" href="#android" data-cursor="BETA">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34a853" d="M4 2.5l10.6 9.5L4 21.5c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1z"/><path fill="#fbbc04" d="M18 8.9l-3.4 3.1L18 15.1l3.1-1.8c.9-.5.9-1.9 0-2.4L18 8.9z"/><path fill="#ea4335" d="M4 21.5l10.6-9.5L18 15.1 5.6 22c-.5.3-1.1.2-1.6-.5z"/><path fill="#4285f4" d="M4 2.5c.5-.7 1.1-.8 1.6-.5L18 8.9 14.6 12 4 2.5z"/></svg>
+              <span><small>Android · teste fechado</small><strong>Google Play</strong></span>
+            </a>
+          </div>
+
+          <div class="hero-scroll-rail" aria-label="Progresso das telas no scroll">
+            <button type="button" class="rail-step" data-jump="0" aria-label="Ver Instagram"><i></i></button>
+            <button type="button" class="rail-step" data-jump="1" aria-label="Ver YouTube"><i></i></button>
+            <button type="button" class="rail-step" data-jump="2" aria-label="Ver Seu tempo"><i></i></button>
+            <button type="button" class="rail-step" data-jump="3" aria-label="Ver Bloqueio"><i></i></button>
+            <span class="rail-hint">Role para explorar ↓</span>
+          </div>
+        </div>
+
+        <div class="hero-stage">
+          <div class="stage-aura" aria-hidden="true"></div>
+          <div class="iphone-pro" id="hero-phone" aria-label="Demonstração do Oloi no iPhone">
+            <span class="hw-btn hw-action" aria-hidden="true"></span>
+            <span class="hw-btn hw-vol-up" aria-hidden="true"></span>
+            <span class="hw-btn hw-vol-dn" aria-hidden="true"></span>
+            <span class="hw-btn hw-power" aria-hidden="true"></span>
+            <div class="iphone-bezel">
+              <div class="iphone-screen">
+                <div class="iphone-island" aria-hidden="true"></div>
+                <figure class="slide on" data-s="0">
+                  <img src="media/shot_instagram.jpg" alt="Feed do Instagram dentro do Oloi, sem a aba Reels">
+                  <span class="callout" style="--x: 46%; --y: 74%; --len: 12%"><b>SEM REELS</b><i></i></span>
+                </figure>
+                <figure class="slide" data-s="1">
+                  <img src="media/shot_youtube.jpg" alt="YouTube dentro do Oloi, sem a aba Shorts">
+                  <span class="callout" style="--x: 32%; --y: 74%; --len: 12%"><b>SEM SHORTS</b><i></i></span>
+                </figure>
+                <figure class="slide" data-s="2">
+                  <img src="media/shot_home.jpg" alt="Tela inicial do Oloi mostrando minutos usados hoje">
+                  <span class="callout up" style="--x: 50%; --y: 30%; --len: 7%"><b>SEU TEMPO HOJE</b><i></i></span>
+                </figure>
+                <figure class="slide" data-s="3">
+                  <img src="media/shot_bloqueio.jpg" alt="Tela de bloqueio de apps pelo Tempo de Uso da Apple">
+                  <span class="callout up" style="--x: 50%; --y: 26%; --len: 8%"><b>TRANCADO DE VERDADE</b><i></i></span>
+                </figure>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-  </section>
+  </header>
 
-  <section class="band" id="band" aria-label="O Oloi devolve a cor">
-    <img src="media/bg-02-lencois.jpg" alt="" loading="lazy">
-    <div class="wrap">
-      <p class="lines" aria-live="polite"><span class="before">Sem cor. Sem som. Sem você.</span><span class="after">O Oloi devolve isso pra você.</span></p>
-    </div>
-  </section>
+  <main>
+    <!-- ── A CONTA (With Animated Specular Conic Beam Border!) ── -->
+    <section id="conta">
+      <div class="wrap math-grid">
+        <div class="math-copy" data-reveal>
+          <span class="eyebrow"><span class="dot"></span>A conta que ninguém faz</span>
+          <h2 class="section-title">Quanto o feed leva de você <span class="gold-text">por ano?</span></h2>
+          <p class="lede">Arraste até o seu tempo médio por dia em Reels, Shorts e TikTok. Cada ponto aceso ao lado é um dia inteiro de 24 horas que some no scroll.</p>
+          <div class="math-stats-row">
+            <div class="mini-stat">
+              <strong id="hours-month">90 h</strong>
+              <span>por mês no feed infinito</span>
+            </div>
+            <div class="mini-stat">
+              <strong id="decade-short">1,3 ano</strong>
+              <span>perdidos em 10 anos</span>
+            </div>
+          </div>
+        </div>
 
-  <section id="como-funciona">
-    <div class="wrap">
-      <div class="steps-head">
-        <p class="eyebrow">Como funciona</p>
-        <h2>Três passos, e o Instagram de verdade nunca mais abre sozinho.</h2>
+        <div class="beam-card" data-reveal>
+          <div class="glow-card dial-card">
+            <div class="dial-head">
+              <label for="hours">Seu tempo por dia no feed</label>
+              <output id="hours-out" for="hours">3 h</output>
+            </div>
+            <input class="gold-range" id="hours" type="range" min="0.5" max="8" step="0.5" value="3" data-cursor="ARRASTE">
+            <div class="dial-result">
+              <span class="big" id="days">46</span>
+              <span class="unit">dias inteiros por ano, acordado, olhando a tela</span>
+            </div>
+            <div class="year-matrix-wrap">
+              <div class="year-matrix-head">
+                <span>Seu ano inteiro (365 dias)</span>
+                <span class="legend"><i></i> <span id="lost-label">46 dias no scroll</span></span>
+              </div>
+              <div class="year-matrix" id="year-matrix" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="steps">
-        <article class="step">
-          <div>
-            <span class="n">1</span>
-            <h3>Você tranca o app de verdade</h3>
-            <p>O Oloi usa o Tempo de Uso da própria Apple. Você escolhe o Instagram e o YouTube uma vez, e o bloqueio fica no sistema, não depende de força de vontade.</p>
-          </div>
-          <div class="visual"><div class="flat"><img src="media/shot_bloqueio.jpg" alt="Tela Bloqueio de apps do Oloi" loading="lazy"></div></div>
-        </article>
-        <article class="step">
-          <div>
-            <span class="n">2</span>
-            <h3>O dedo abre no automático e bate no bloqueio</h3>
-            <p>Abriu o Instagram sem pensar? Aparece o escudo do Oloi com um toque pra ir pra versão sem Reels. O hábito vira uma escolha.</p>
-          </div>
-          <div class="visual"><div class="clip-card"><video src="media/proof_block.mp4" poster="media/proof_block.jpg" muted loop playsinline preload="none" aria-label="O escudo de bloqueio do Oloi e a notificação que leva pro app"></video></div></div>
-        </article>
-        <article class="step">
-          <div>
-            <span class="n">3</span>
-            <h3>Dentro do Oloi, só o que você foi buscar</h3>
-            <p>Feed, Stories, mensagens e perfis. A aba Reels e a aba Shorts somem, e o reel que um amigo mandou toca uma vez: rolar pro próximo te devolve pra conversa.</p>
-          </div>
-          <div class="visual">
-            <div class="flat small"><img src="media/shot_instagram.jpg" alt="Instagram sem Reels dentro do Oloi" loading="lazy"></div>
-            <div class="flat small"><img src="media/shot_youtube.jpg" alt="YouTube sem Shorts dentro do Oloi" loading="lazy"></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="inside">
-    <div class="wrap inside-grid">
-      <div>
-        <p class="eyebrow">O que tem dentro</p>
-        <h2>Feito pra você usar as redes, não o contrário.</h2>
-        <ul class="features">
-          <li><strong>Sem Reels, sem Shorts</strong><span>Nem a aba, nem o próximo vídeo no feed.</span></li>
-          <li><strong>Conversas normais</strong><span>DMs, Stories e reel que um amigo mandou abrem normal. Um de cada vez.</span></li>
-          <li><strong>Lembrete de rolagem</strong><span>"Você rolou 20 posts." Um toque no ombro na hora certa.</span></li>
-          <li><strong>Preto e branco</strong><span>Fotos e vídeos sem cor deixam o feed menos grudento.</span></li>
-          <li><strong>Modo Postar</strong><span>Libera o Instagram de verdade por 5 a 10 minutos, até 3 vezes por dia.</span></li>
-          <li><strong>Limite por app</strong><span>Jogos e outros apps com minutos por dia, cada um no seu.</span></li>
-          <li><strong>Link colado</strong><span>Copiou o link de um post? Abre direto no Oloi.</span></li>
-          <li><strong>Troca de aba arrastando</strong><span>Início, busca, mensagens e perfil no gesto, como no app.</span></li>
-        </ul>
-        <div class="soon">
-          <span class="label">Chegando:</span>
+    <!-- ══ STAGE 2: CINEMATIC ZOOM-INTO-IMAGE PORTAL ══ -->
+    <section class="portal-track" id="portal" aria-label="O Oloi devolve a cor">
+      <div class="portal-sticky">
+        <div class="portal-frame" id="portal-frame">
+          <img src="media/v2-color-life.jpg" alt="Lençóis Maranhenses ao pôr do sol" id="portal-img">
+          <div class="portal-copy">
+            <p class="portal-line l1" id="portal-l1">Sem cor. Sem som. Sem você.</p>
+            <p class="portal-line l2" id="portal-l2">O Oloi devolve a vida fora da tela.</p>
+          </div>
+          <span class="portal-sub" id="portal-sub">Continue rolando para entrar</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ STAGE 3: HORIZONTAL SCROLL CINEMATIC GALLERY ══ -->
+    <section class="hscroll-track" id="como-funciona" aria-label="Como o Oloi funciona">
+      <div class="hscroll-sticky">
+        <div class="wrap hscroll-header">
+          <div>
+            <span class="eyebrow"><span class="dot"></span>Como funciona</span>
+            <h2 class="section-title" style="font-size: clamp(28px, 3.8vw, 46px); margin-top: 12px;">Do bloqueio ao controle — <span class="gold-text">no ritmo do seu scroll.</span></h2>
+          </div>
+          <div class="hscroll-counter" id="hscroll-counter">01 / 04</div>
+        </div>
+
+        <div class="hscroll-viewport">
+          <div class="hscroll-rail" id="hscroll-rail">
+            <article class="hpanel">
+              <div>
+                <span class="hpanel-num">01</span>
+                <h3>Você tranca o app de verdade</h3>
+                <p>O Oloi usa o Tempo de Uso da própria Apple. Você escolhe o Instagram e o YouTube uma vez, e o bloqueio fica no sistema — sem depender de força de vontade.</p>
+              </div>
+              <div class="hpanel-media">
+                <div class="iphone-pro">
+                  <div class="iphone-bezel"><div class="iphone-screen"><div class="iphone-island"></div><img src="media/shot_bloqueio.jpg" alt="Tela de bloqueio de apps" loading="lazy"></div></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="hpanel">
+              <div>
+                <span class="hpanel-num">02</span>
+                <h3>O dedo abre no automático e bate no escudo</h3>
+                <p>Abriu o Instagram sem pensar? O escudo do Oloi intercepta na hora e te leva com um toque pra versão sem Reels. O hábito automático vira escolha.</p>
+              </div>
+              <div class="hpanel-media">
+                <div class="clip-card">
+                  <video src="media/proof_block.mp4" poster="media/proof_block.jpg" muted loop playsinline preload="none"></video>
+                </div>
+              </div>
+            </article>
+
+            <article class="hpanel">
+              <div>
+                <span class="hpanel-num">03</span>
+                <h3>Dentro do Oloi, só o que você foi buscar</h3>
+                <p>Feed, Stories, mensagens e perfis. A aba Reels e a aba Shorts somem, e o reel que um amigo mandou toca uma vez: rolar pro próximo te devolve pra conversa.</p>
+              </div>
+              <div class="hpanel-media">
+                <div class="iphone-pro">
+                  <div class="iphone-bezel"><div class="iphone-screen"><div class="iphone-island"></div><img src="media/shot_instagram.jpg" alt="Instagram sem Reels" loading="lazy"></div></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="hpanel">
+              <div>
+                <span class="hpanel-num">04</span>
+                <h3>Um toque no ombro na hora certa</h3>
+                <p>Lembrete de rolagem a cada X posts, timer de sessão e ajustes finos pra você usar as redes no seu ritmo — nunca no do algoritmo.</p>
+              </div>
+              <div class="hpanel-media">
+                <div class="iphone-pro">
+                  <div class="iphone-bezel"><div class="iphone-screen"><div class="iphone-island"></div><video src="media/app_reminder.mp4" poster="media/app_reminder.jpg" muted loop playsinline preload="none"></video></div></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="wrap">
+          <div class="hscroll-bar-wrap"><div class="hscroll-bar-fill" id="hscroll-bar-fill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── BENTO GRID ── -->
+    <section class="inside" id="recursos">
+      <div class="wrap">
+        <div class="bento-head" data-reveal>
+          <span class="eyebrow"><span class="dot"></span>O que tem dentro</span>
+          <h2 class="section-title">Feito pra você usar as redes, <span class="gold-text">não o contrário.</span></h2>
+        </div>
+
+        <div class="bento">
+          <div class="glow-card bento-card bento-shield span-6" data-reveal>
+            <div>
+              <div class="bento-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <h3>Sem Reels, sem Shorts — no nível do sistema</h3>
+              <p>Nem a aba, nem o próximo vídeo no feed. O bloqueio roda pelo Tempo de Uso da Apple, e o Modo Difícil protege contra recaídas de impulso.</p>
+            </div>
+            <img src="media/v2-shield-3d.jpg" alt="Escudo de proteção 3D do Oloi" loading="lazy">
+          </div>
+
+          <div class="glow-card bento-card span-6" data-reveal>
+            <div>
+              <h3>Preto e branco no feed</h3>
+              <p>Fotos e vídeos sem cor tiram o brilho viciante do feed — e deixam o seu cérebro descansar. Teste o efeito aqui:</p>
+            </div>
+            <div class="bw-preview">
+              <div class="bw-photo-wrap" id="bw-photo-wrap">
+                <img src="media/v2-color-life.jpg" alt="Prévia do filtro preto e branco do Oloi" loading="lazy">
+                <span class="bw-status" id="bw-status">Feed colorido</span>
+              </div>
+              <div class="bw-box">
+                <div class="bw-label">Filtro Preto e Branco<small>Ative pra tirar a dopamina visual do feed</small></div>
+                <button type="button" class="ios-switch" id="bw-toggle" aria-pressed="false" aria-label="Testar modo preto e branco" data-cursor="TESTAR"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="glow-card bento-card span-4" data-reveal>
+            <div>
+              <div class="bento-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <h3>Conversas normais</h3>
+              <p>DMs, Stories e o reel que um amigo mandou abrem normal. Um de cada vez, sem cair no buraco negro.</p>
+            </div>
+          </div>
+
+          <div class="glow-card bento-card span-4" data-reveal>
+            <div>
+              <div class="bento-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+              </div>
+              <h3>Modo Postar &amp; Limites</h3>
+              <p>Libere o Instagram de verdade por 5 a 10 minutos (até 3x/dia) só pra postar. E coloque minutos por dia em jogos e outros apps.</p>
+            </div>
+          </div>
+
+          <div class="glow-card bento-card span-4" data-reveal>
+            <div>
+              <div class="bento-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </div>
+              <h3>Link colado &amp; Gestos</h3>
+              <p>Copiou o link de um post? Abre direto no Oloi. Troque de aba arrastando pro lado, rápido e natural como no app original.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="soon-bar" data-reveal>
+          <span class="label">Chegando</span>
           <span class="chip">Modo Estudar</span>
           <span class="chip">Modo Dormir</span>
           <span class="chip">Modo Família</span>
           <span class="chip">Tempo de uso do iPhone</span>
         </div>
       </div>
-      <div class="sticky">
-        <div class="flat">
-          <div class="demo-slot" id="demo-slot">
-            <video id="demo-video" src="media/app_reminder.mp4" poster="media/app_reminder.jpg" muted loop playsinline preload="none" aria-label="Lembrete de rolagem do Oloi"></video>
+    </section>
+
+    <!-- ── QUEM FEZ ── -->
+    <section class="founder">
+      <div class="wrap founder-grid">
+        <div class="reel" data-reel data-reveal data-cursor="PLAY">
+          <video src="media/founder_launch.mp4" poster="media/founder_launch.jpg" playsinline preload="none"></video>
+          <button class="play" type="button" aria-label="Assistir ao vídeo de lançamento com som">
+            <span>▶ Assistir com som</span>
+          </button>
+        </div>
+        <div class="founder-copy" data-reveal>
+          <span class="eyebrow"><span class="dot"></span>Quem fez</span>
+          <h2 class="section-title">Feito por quem também perdia horas nos Reels.</h2>
+          <p class="lede">Quem criou o Oloi perdia horas por dia no feed infinito. A construção inteira — do primeiro código até a aprovação na App Store — está documentada nos vídeos da conta de founder.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PRA PAIS ── -->
+    <section style="padding-top: 0">
+      <div class="wrap">
+        <div class="glow-card family-card" data-reveal>
+          <div>
+            <span class="eyebrow"><span class="dot"></span>Pra pais</span>
+            <h2 class="section-title" style="font-size: clamp(30px, 4vw, 46px);">O Oloi no celular do seu filho <span class="tag">Em breve</span></h2>
+            <p class="lede" style="margin-top: 16px;">Ele continua falando com os amigos. Você decide o resto, e só você destrava.</p>
+          </div>
+          <ol class="family-list">
+            <li><div><strong>Você configura no celular dele</strong><p>Escolhe "Meu filho ou filha" na primeira tela e cria um PIN.</p></div></li>
+            <li><div><strong>Afrouxar pede o seu PIN</strong><p>Desligar um filtro, destravar o Instagram ou liberar o Modo Postar exige o PIN. Apertar a proteção é livre.</p></div></li>
+            <li><div><strong>A Apple segura o resto</strong><p>Com o iPhone dele na sua Família do iCloud, o Oloi não sai do aparelho sem a sua aprovação.</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FAQ ── -->
+    <section id="faq" style="padding-top: 0">
+      <div class="wrap">
+        <div data-reveal>
+          <span class="eyebrow"><span class="dot"></span>Dúvidas</span>
+          <h2 class="section-title">Perguntas frequentes</h2>
+        </div>
+        <div class="faq-list" data-reveal>
+          <details>
+            <summary>Preciso dar minha senha do Instagram pro Oloi?</summary>
+            <p>Não. Você entra no site oficial do Instagram, aberto dentro do Oloi. A senha vai direto pro Instagram, e o Oloi não guarda nada da sua conta.</p>
+          </details>
+          <details>
+            <summary>E se eu precisar postar?</summary>
+            <p>O Modo Postar libera o Instagram de verdade por 5 a 10 minutos, até 3 vezes por dia. Depois ele tranca sozinho.</p>
+          </details>
+          <details id="android">
+            <summary>Como baixo no Android?</summary>
+            <ol>
+              <li>Entre no grupo de testes: <a href="https://groups.google.com/g/oloibeta" target="_blank" rel="noopener">groups.google.com/g/oloibeta</a></li>
+              <li>Depois, instale pelo link do teste: <a href="https://play.google.com/apps/testing/com.tiagomalbuquerque.oloiapp" target="_blank" rel="noopener">Google Play (teste fechado)</a></li>
+            </ol>
+          </details>
+          <details>
+            <summary>Quanto custa?</summary>
+            <p>Baixar é grátis.</p>
+          </details>
+          <details>
+            <summary>O que o Oloi faz com meus dados?</summary>
+            <p>O mínimo pra sua conta funcionar. Os detalhes estão na <a href="https://oloi.app/privacy.html" target="_blank" rel="noopener">política de privacidade</a>, e você apaga a conta quando quiser.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ STAGE 4: SOLO INTERACTIVE 3D OLOI CHRONOMETER ("FOR THE LOVE OF THE GAME") ══ -->
+    <section class="solo-3d-section" id="tempo-3d" data-cursor="GIRAR 3D" aria-label="Inspeção 3D interativa do Cronômetro Oloi">
+      <div class="wrap solo-top">
+        <div>
+          <span class="eyebrow"><span class="dot"></span>Tempo real · Interativo 3D</span>
+          <h2 class="section-title" style="font-size: clamp(30px, 4.2vw, 52px); margin-top: 14px;">O tempo que volta <span class="gold-text">é só seu.</span></h2>
+        </div>
+        <div class="solo-clock-readout">
+          <small>Agora no seu relógio</small>
+          <strong id="live-clock">00:00:00</strong>
+        </div>
+      </div>
+
+      <div class="wrap solo-bottom">
+        <span class="solo-hint">Arraste livremente para inspecionar o 3D</span>
+        <button type="button" class="pulse-btn" id="pulse-3d" data-cursor="PULSO">✦ Quebrar o feed em 3D</button>
+      </div>
+    </section>
+
+    <!-- ── GRAND FINALE CTA (With Spinning Conic Gold Beam Border!) ── -->
+    <section class="closing" style="padding-top: 0">
+      <div class="wrap">
+        <div class="beam-card" style="border-radius: 36px;" data-reveal>
+          <div class="closing-box">
+            <img class="closing-icon" src="media/oloi-icon.png" alt="Ícone do Oloi">
+            <h2>Seu tempo de volta <span class="gold-text">começa hoje.</span></h2>
+            <p class="lede">Baixe grátis no iPhone e troque o feed infinito por vida real em menos de dois minutos.</p>
+            <div class="badges">
+              <a class="badge primary magnetic" href="https://apps.apple.com/br/app/oloi/id6811489489" target="_blank" rel="noopener" data-cursor="iOS">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.4-4.1zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
+                <span><small>Baixar na</small><strong>App Store</strong></span>
+              </a>
+              <a class="badge secondary magnetic" href="#android" data-cursor="BETA">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#34a853" d="M4 2.5l10.6 9.5L4 21.5c-.4-.2-.6-.6-.6-1.1V3.6c0-.5.2-.9.6-1.1z"/><path fill="#fbbc04" d="M18 8.9l-3.4 3.1L18 15.1l3.1-1.8c.9-.5.9-1.9 0-2.4L18 8.9z"/><path fill="#ea4335" d="M4 21.5l10.6-9.5L18 15.1 5.6 22c-.5.3-1.1.2-1.6-.5z"/><path fill="#4285f4" d="M4 2.5c.5-.7 1.1-.8 1.6-.5L18 8.9 14.6 12 4 2.5z"/></svg>
+                <span><small>Android · teste fechado</small><strong>Google Play</strong></span>
+              </a>
+            </div>
           </div>
         </div>
-        <div class="phone-tabs" role="group" aria-label="Escolher demonstração">
-          <button type="button" data-kind="video" data-src="media/app_reminder.mp4" data-poster="media/app_reminder.jpg" aria-pressed="true">Lembrete</button>
-          <button type="button" data-kind="video" data-src="media/app_settings.mp4" data-poster="media/app_settings.jpg" aria-pressed="false">Ajustes</button>
-          <button type="button" data-kind="image" data-src="media/shot_perfil.jpg" aria-pressed="false">Perfil</button>
-        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <section class="founder">
-    <div class="wrap founder-grid">
-      <div class="reel" data-reel>
-        <video src="media/founder_launch.mp4" poster="media/founder_launch.jpg" playsinline preload="none"></video>
-        <button class="play" type="button" aria-label="Assistir ao vídeo de lançamento com som"><span>▶ Assistir com som</span></button>
-      </div>
-      <div>
-        <p class="eyebrow">Quem fez</p>
-        <h2>Feito por quem também perdia horas nos Reels.</h2>
-        <p class="lede">Quem fez o Oloi perdia horas por dia no feed. A construção inteira, do primeiro código à App Store, está nos vídeos da conta de founder.</p>
-      </div>
-    </div>
-  </section>
-
-  <section style="padding-top:0">
-    <div class="wrap family">
-      <div>
-        <p class="eyebrow">Pra pais</p>
-        <h2>O Oloi no celular do seu filho <span class="tag">Em breve</span></h2>
-        <p class="lede" style="margin-top:16px">Ele continua falando com os amigos. Você decide o resto, e só você destrava.</p>
-      </div>
-      <ol>
-        <li><div><strong>Você configura no celular dele</strong><p>Escolhe "Meu filho ou filha" na primeira tela e cria um PIN.</p></div></li>
-        <li><div><strong>Afrouxar pede o seu PIN</strong><p>Desligar um filtro, destravar o Instagram ou liberar o Modo Postar. Apertar a proteção é livre.</p></div></li>
-        <li><div><strong>A Apple segura o resto</strong><p>Com o iPhone dele na sua Família do iCloud, o Oloi não sai do aparelho sem a sua aprovação.</p></div></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="faq" style="padding-top:0">
+  <footer>
     <div class="wrap">
-      <h2>Perguntas</h2>
-      <div class="faq-list">
-        <details>
-          <summary>Preciso dar minha senha do Instagram pro Oloi?</summary>
-          <p>Não. Você entra no site oficial do Instagram, aberto dentro do Oloi. A senha vai direto pro Instagram, e o Oloi não guarda nada da sua conta.</p>
-        </details>
-        <details>
-          <summary>E se eu precisar postar?</summary>
-          <p>O Modo Postar libera o Instagram de verdade por 5 a 10 minutos, até 3 vezes por dia. Depois ele tranca sozinho.</p>
-        </details>
-        <details id="android">
-          <summary>Como baixo no Android?</summary>
-          <ol>
-            <li>Entre no grupo de testes: <a href="https://groups.google.com/g/oloibeta" target="_blank" rel="noopener">groups.google.com/g/oloibeta</a></li>
-            <li>Depois, instale pelo link do teste: <a href="https://play.google.com/apps/testing/com.tiagomalbuquerque.oloiapp" target="_blank" rel="noopener">Google Play (teste fechado)</a></li>
-          </ol>
-        </details>
-        <details>
-          <summary>Quanto custa?</summary>
-          <p>Baixar é grátis.</p>
-        </details>
-        <details>
-          <summary>O que o Oloi faz com meus dados?</summary>
-          <p>O mínimo pra sua conta funcionar. Os detalhes estão na <a href="https://oloi.app/privacy.html" target="_blank" rel="noopener">política de privacidade</a>, e você apaga a conta quando quiser.</p>
-        </details>
-      </div>
+      <span>Feito no Brasil · Oloi © 2026 · oi@oloi.app</span>
+      <nav aria-label="Rodapé">
+        <a href="https://oloi.app/privacy.html" target="_blank" rel="noopener">Privacidade</a>
+        <a href="https://oloi.app/delete-account.html" target="_blank" rel="noopener">Apagar conta</a>
+      </nav>
     </div>
-  </section>
+  </footer>
+</div>
 
-  <section class="closing" style="padding-top:0">
-    <div class="wrap">
-      <h2>Seu tempo de volta começa hoje.</h2>
-      <div class="badges">
-        <a class="badge" href="https://apps.apple.com/br/app/oloi/id6811489489" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6 1.3-.1 1.7-.8 3.3-.8 1.5 0 1.9.8 3.3.8 1.4 0 2.2-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.4-4.1zM13.9 5c.7-.8 1.2-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
-          <span><small>Baixar na</small><strong>App Store</strong></span>
-        </a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap">
-    <span>Feito no Brasil · Oloi © 2026 · oi@oloi.app</span>
-    <nav aria-label="Rodapé">
-      <a href="https://oloi.app/privacy.html" target="_blank" rel="noopener">Privacidade</a>
-      <a href="https://oloi.app/delete-account.html" target="_blank" rel="noopener">Apagar conta</a>
-    </nav>
-  </div>
-</footer>
-
+<!-- ══ UI, SCROLL CHOREOGRAPHY & SUBTLE WEB AUDIO SYNTHESIZER ══ -->
 <script>
-  (function () {
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.__OLOI_STATE__ = {
+  scroll: 0,
+  stress: 0.35,
+  bw: 0,
+  soloFocus: 0,
+  dragRotX: 0,
+  dragRotY: 0,
+  burst: 0
+};
 
-    // Hero carousel: auto-advances until the visitor touches it.
-    var slides = Array.prototype.slice.call(document.querySelectorAll('#carousel .slide'));
-    var dotsBox = document.getElementById('dots');
-    var caption = document.getElementById('caption');
-    var current = 0;
-    var timer = null;
-    var dots = slides.map(function (_, i) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.setAttribute('aria-label', 'Tela ' + (i + 1));
-      b.addEventListener('click', function () { stop(); show(i); });
-      dotsBox.appendChild(b);
-      return b;
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── Lusion-Style Web Audio Ambient Pad + Tactile Chimes (iOS Safari unlocked) ──
+  var soundOn = false;
+  var audioCtx = null;
+  var masterGain = null;
+  var padNodes = [];
+  var soundBtn = document.getElementById('sound-toggle');
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.0001;
+      masterGain.connect(audioCtx.destination);
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function startAmbientPad() {
+    var ctx = ensureAudio();
+    if (!ctx || padNodes.length) return;
+    // Warm Dmaj9 ethereal pad (D3, A3, E4, F#4) through a soft low-pass filter
+    var freqs = [146.83, 220.0, 329.63, 369.99];
+    var filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 640;
+    filter.connect(masterGain);
+
+    freqs.forEach(function (f, idx) {
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = f;
+      osc.detune.value = (idx - 1.5) * 4;
+      g.gain.value = idx === 0 ? 0.12 : 0.045;
+      osc.connect(g);
+      g.connect(filter);
+      osc.start();
+      padNodes.push(osc);
     });
-    function show(i) {
-      current = (i + slides.length) % slides.length;
-      slides.forEach(function (s, k) { s.classList.toggle('on', k === current); });
-      dots.forEach(function (d, k) { d.setAttribute('aria-current', String(k === current)); });
-      caption.textContent = slides[current].dataset.caption;
-    }
-    function stop() { if (timer) { clearInterval(timer); timer = null; } }
-    document.getElementById('prev').addEventListener('click', function () { stop(); show(current - 1); });
-    document.getElementById('next').addEventListener('click', function () { stop(); show(current + 1); });
-    var startX = null;
-    var carousel = document.getElementById('carousel');
-    carousel.addEventListener('pointerdown', function (e) { startX = e.clientX; });
-    carousel.addEventListener('pointerup', function (e) {
-      if (startX === null) return;
-      var dx = e.clientX - startX;
-      startX = null;
-      if (Math.abs(dx) > 30) { stop(); show(current + (dx < 0 ? 1 : -1)); }
-    });
-    show(0);
-    if (!reduce) timer = setInterval(function () { show(current + 1); }, 4200);
+  }
 
-    // Time maths: same formula as the app's onboarding (hours * 365 / 24).
-    var range = document.getElementById('hours');
-    var out = document.getElementById('hours-out');
-    var days = document.getElementById('days');
-    var decade = document.getElementById('decade');
-    function fmt(n) { return n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); }
-    function update() {
-      var h = parseFloat(range.value);
-      var years = h * 3650 / 24 / 365;
-      out.textContent = fmt(h) + ' h';
-      days.textContent = Math.round(h * 365 / 24);
-      decade.textContent = 'Em 10 anos, ' + fmt(years) + ' ano' + (years >= 2 ? 's' : '') + ' da sua vida.';
-    }
-    range.addEventListener('input', update);
-    update();
+  function playTone(freq, dur, vol) {
+    if (!soundOn) return;
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol || 0.16, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
 
-    // Photo band: grey while it enters, full colour by the time it's centred.
-    var band = document.getElementById('band');
-    var bandImg = band.querySelector('img');
-    var ticking = false;
-    function paintBand() {
-      ticking = false;
-      var r = band.getBoundingClientRect();
-      var vh = window.innerHeight || 800;
-      var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.9 + r.height * 0.3)));
-      bandImg.style.setProperty('--g', (1 - p).toFixed(3));
-      band.classList.toggle('lit', p > 0.6);
-    }
-    if (reduce) {
-      bandImg.style.setProperty('--g', '0');
-      band.classList.add('lit');
+  soundBtn.addEventListener('click', function () {
+    soundOn = !soundOn;
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    var ctx = ensureAudio();
+    if (!ctx) return;
+    var now = ctx.currentTime;
+    if (soundOn) {
+      startAmbientPad();
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(0.75, now, 0.35);
+      playTone(440, 0.28, 0.15);
+      setTimeout(function () { playTone(587.33, 0.36, 0.14); }, 90);
+      setTimeout(function () { playTone(739.99, 0.48, 0.12); }, 180);
     } else {
-      window.addEventListener('scroll', function () {
-        if (!ticking) { ticking = true; requestAnimationFrame(paintBand); }
-      }, { passive: true });
-      paintBand();
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(0.0001, now, 0.18);
+    }
+  });
+
+  // Fast Preloader
+  var preloader = document.getElementById('preloader');
+  var preFill = document.getElementById('preloader-fill');
+  var preNum = document.getElementById('preloader-num');
+  if (reduce) {
+    document.body.classList.add('entered');
+    if (preloader) preloader.classList.add('done');
+  } else {
+    var p = 0;
+    var stepPre = function () {
+      p += (100 - p) * 0.24 + 5;
+      if (p >= 99.5) p = 100;
+      preFill.style.width = p.toFixed(0) + '%';
+      preNum.textContent = String(Math.round(p)).padStart(2, '0') + '%';
+      if (p < 100) requestAnimationFrame(stepPre);
+      else setTimeout(function () { preloader.classList.add('done'); document.body.classList.add('entered'); }, 100);
+    };
+    requestAnimationFrame(stepPre);
+  }
+
+  // Live Clock Readout synced with 3D Chronometer
+  var clockEl = document.getElementById('live-clock');
+  function updateClock() {
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2, '0');
+    var mm = String(now.getMinutes()).padStart(2, '0');
+    var ss = String(now.getSeconds()).padStart(2, '0');
+    clockEl.textContent = hh + ':' + mm + ':' + ss;
+  }
+  updateClock();
+  setInterval(updateClock, 500);
+
+  // Solo 3D Drag-to-Orbit & Pulse Shockwave (touch-friendly horizontal drag on mobile!)
+  var soloEl = document.getElementById('tempo-3d');
+  var soloHint = soloEl.querySelector('.solo-hint');
+  if (soloHint && window.matchMedia('(pointer: coarse)').matches) {
+    soloHint.textContent = 'Deslize para os lados para girar o 3D';
+  }
+  var dragging3D = false, lastDX = 0, lastDY = 0;
+  soloEl.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('button')) return;
+    dragging3D = true; lastDX = e.clientX; lastDY = e.clientY;
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!dragging3D) return;
+    var dx = e.clientX - lastDX;
+    var dy = e.clientY - lastDY;
+    window.__OLOI_STATE__.dragRotY += dx * 0.013;
+    if (e.pointerType !== 'touch') {
+      window.__OLOI_STATE__.dragRotX = Math.max(-1.1, Math.min(1.1, window.__OLOI_STATE__.dragRotX + dy * 0.009));
+    }
+    lastDX = e.clientX; lastDY = e.clientY;
+  }, { passive: true });
+  window.addEventListener('pointerup', function () { dragging3D = false; });
+  window.addEventListener('pointercancel', function () { dragging3D = false; });
+
+  document.getElementById('pulse-3d').addEventListener('click', function () {
+    window.__OLOI_STATE__.burst = 1.0;
+    playTone(293.66, 0.45, 0.2);
+    setTimeout(function () { playTone(440, 0.45, 0.16); }, 70);
+    setTimeout(function () { playTone(587.33, 0.55, 0.14); }, 150);
+  });
+
+  // Custom Magnetic Cursor
+  if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+    var dot = document.getElementById('cursor-dot');
+    var ring = document.getElementById('cursor-ring');
+    var mx = window.innerWidth / 2, my = window.innerHeight / 2, rx = mx, ry = my;
+    window.addEventListener('pointermove', function (e) {
+      document.body.classList.add('cursor-ready');
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
+    });
+    document.querySelectorAll('a, button, summary, input, [data-cursor]').forEach(function (el) {
+      el.addEventListener('pointerenter', function () { ring.classList.add('active'); ring.textContent = el.dataset.cursor || ''; });
+      el.addEventListener('pointerleave', function () { ring.classList.remove('active'); ring.textContent = ''; });
+    });
+    (function loopCursor() {
+      rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+      ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
+      requestAnimationFrame(loopCursor);
+    })();
+    document.querySelectorAll('.magnetic').forEach(function (btn) {
+      btn.addEventListener('pointermove', function (e) {
+        var r = btn.getBoundingClientRect();
+        btn.style.transform = 'translate3d(' + ((e.clientX - (r.left + r.width / 2)) * 0.2).toFixed(1) + 'px,' + ((e.clientY - (r.top + r.height / 2)) * 0.2).toFixed(1) + 'px,0)';
+      });
+      btn.addEventListener('pointerleave', function () { btn.style.transform = ''; });
+    });
+  }
+
+  // Spotlight on glass cards
+  document.querySelectorAll('.glow-card').forEach(function (card) {
+    card.addEventListener('pointermove', function (e) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  // ── Scroll Choreography ──
+  var rootStyle = document.documentElement.style;
+  var auraPalettes = [
+    ['rgba(225, 48, 108, 0.24)', 'rgba(244, 196, 92, 0.22)'],  // 0: Instagram (magenta + gold)
+    ['rgba(255, 62, 62, 0.24)',  'rgba(255, 138, 76, 0.22)'],  // 1: YouTube (crimson + amber)
+    ['rgba(244, 196, 92, 0.28)', 'rgba(255, 224, 150, 0.2)'],  // 2: Seu Tempo (pure gold)
+    ['rgba(74, 222, 128, 0.22)', 'rgba(244, 196, 92, 0.24)']   // 3: Bloqueio (emerald + gold)
+  ];
+
+  var progressBar = document.getElementById('scroll-progress');
+  var navbar = document.getElementById('navbar');
+  var heroTrack = document.getElementById('hero-track');
+  var heroPhone = document.getElementById('hero-phone');
+  var heroSlides = Array.prototype.slice.call(document.querySelectorAll('#hero-phone .slide'));
+  var heroChapters = Array.prototype.slice.call(document.querySelectorAll('.story-chapter'));
+  var railSteps = Array.prototype.slice.call(document.querySelectorAll('.rail-step'));
+  var currentHeroIdx = -1;
+
+  railSteps.forEach(function (btn, idx) {
+    btn.addEventListener('click', function () {
+      var maxDist = Math.max(1, heroTrack.offsetHeight - window.innerHeight);
+      window.scrollTo({ top: heroTrack.offsetTop + (idx / 4 + 0.04) * maxDist, behavior: 'smooth' });
+    });
+  });
+
+  var portalTrack = document.getElementById('portal');
+  var portalFrame = document.getElementById('portal-frame');
+  var portalImg = document.getElementById('portal-img');
+  var portalL1 = document.getElementById('portal-l1');
+  var portalL2 = document.getElementById('portal-l2');
+  var portalSub = document.getElementById('portal-sub');
+
+  var hTrack = document.getElementById('como-funciona');
+  var hRail = document.getElementById('hscroll-rail');
+  var hCounter = document.getElementById('hscroll-counter');
+  var hBar = document.getElementById('hscroll-bar-fill');
+
+  var mouseNX = 0, mouseNY = 0;
+  window.addEventListener('pointermove', function (e) {
+    mouseNX = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseNY = (e.clientY / window.innerHeight) * 2 - 1;
+  }, { passive: true });
+
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+  function updateScrollStages() {
+    var y = window.scrollY || document.documentElement.scrollTop;
+    var vh = window.innerHeight || 800;
+    var maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    var globalPct = clamp(y / maxScroll, 0, 1);
+
+    window.__OLOI_STATE__.scroll = globalPct;
+    progressBar.style.transform = 'scaleX(' + globalPct.toFixed(4) + ')';
+    navbar.classList.toggle('scrolled', y > 32);
+
+    // Stage 1: Sticky 3D iPhone + Color-Matched Aura + Dynamic Glass Glare
+    var hRect = heroTrack.getBoundingClientRect();
+    var heroMax = Math.max(1, heroTrack.offsetHeight - vh);
+    var hp = clamp(-hRect.top / heroMax, 0, 1);
+
+    var idx = Math.min(3, Math.floor(hp * 4));
+    if (idx !== currentHeroIdx) {
+      currentHeroIdx = idx;
+      heroSlides.forEach(function (s, k) { s.classList.toggle('on', k === idx); });
+      heroChapters.forEach(function (c, k) { c.classList.toggle('active', k === idx); });
+      rootStyle.setProperty('--aura-a', auraPalettes[idx][0]);
+      rootStyle.setProperty('--aura-b', auraPalettes[idx][1]);
+      if (y > 20) playTone(440 + idx * 65, 0.18, 0.11);
+    }
+    railSteps.forEach(function (step, k) {
+      step.firstElementChild.style.width = (clamp((hp - k * 0.25) / 0.25, 0, 1) * 100).toFixed(1) + '%';
+    });
+
+    var rotY = Math.sin(hp * Math.PI * 2.2 - 0.5) * 16 + mouseNX * 5;
+    var rotX = Math.cos(hp * Math.PI * 1.5) * 6 - mouseNY * 4;
+    var scaleP = 1 + Math.sin(hp * Math.PI) * 0.045;
+    heroPhone.style.transform = 'rotateY(' + rotY.toFixed(2) + 'deg) rotateX(' + rotX.toFixed(2) + 'deg) scale(' + scaleP.toFixed(3) + ')';
+    heroPhone.style.setProperty('--glare-angle', (122 + rotY * 1.6).toFixed(1) + 'deg');
+
+    // Stage 2: Dramatic Suction Zoom-Into-Image Portal
+    var pRect = portalTrack.getBoundingClientRect();
+    var pMax = Math.max(1, portalTrack.offsetHeight - vh);
+    var pp = clamp(-pRect.top / pMax, 0, 1);
+
+    // Smoothly sucks the viewport from a small centered portal card into 100% full-bleed
+    var expand = clamp(pp / 0.52, 0, 1);
+    var easeOut = 1 - Math.pow(1 - expand, 2.2);
+    var inv = 1 - easeOut;
+    var startY = window.innerWidth < 800 ? 28 : 24;
+    var startX = window.innerWidth < 800 ? 18 : 30;
+    var clipVal = 'inset(' + (inv * startY).toFixed(2) + '% ' + (inv * startX).toFixed(2) + '% ' + (inv * startY).toFixed(2) + '% ' + (inv * startX).toFixed(2) + '% round ' + (inv * 42).toFixed(1) + 'px)';
+    portalFrame.style.clipPath = clipVal;
+    portalFrame.style.webkitClipPath = clipVal;
+
+    // Aggressive camera push deep inside the golden-hour Lençóis landscape (1.0 -> 1.78)
+    var gray = clamp(1 - (pp - 0.1) / 0.48, 0, 1);
+    portalImg.style.transform = 'scale(' + (1.0 + pp * 0.78).toFixed(3) + ')';
+    portalImg.style.filter = 'grayscale(' + gray.toFixed(3) + ') brightness(' + (0.42 + (1 - gray) * 0.52).toFixed(3) + ') contrast(1.08)';
+
+    // Line 1 rushes past the camera and dissolves; Line 2 emerges from deep inside the portal
+    var l1p = clamp(pp / 0.44, 0, 1);
+    portalL1.style.opacity = clamp(1 - (pp - 0.14) / 0.28, 0, 1).toFixed(3);
+    portalL1.style.transform = 'scale(' + (0.94 + l1p * 0.72).toFixed(3) + ')';
+    portalL1.style.filter = 'blur(' + (clamp((pp - 0.2) / 0.22, 0, 1) * 10).toFixed(1) + 'px)';
+
+    var l2In = clamp((pp - 0.4) / 0.34, 0, 1);
+    portalL2.style.opacity = l2In.toFixed(3);
+    portalL2.style.transform = 'scale(' + (0.64 + l2In * 0.44).toFixed(3) + ')';
+    portalSub.style.opacity = clamp(1 - pp * 3.0, 0, 1).toFixed(3);
+
+    // Stage 3: Horizontal Scroll Gallery
+    var hsRect = hTrack.getBoundingClientRect();
+    var hsMax = Math.max(1, hTrack.offsetHeight - vh);
+    var hsp = clamp(-hsRect.top / hsMax, 0, 1);
+    var maxShift = Math.max(0, hRail.scrollWidth - window.innerWidth + 40);
+    hRail.style.transform = 'translate3d(' + (-hsp * maxShift).toFixed(1) + 'px, 0, 0)';
+    hBar.style.width = (hsp * 100).toFixed(1) + '%';
+    hCounter.textContent = '0' + Math.min(4, Math.floor(hsp * 3.99) + 1) + ' / 04';
+
+    // Stage 4: Solo 3D Oloi Chronometer Visibility Focus (0 -> 1 when centered in viewport!)
+    var sRect = soloEl.getBoundingClientRect();
+    var sCenter = sRect.top + sRect.height / 2;
+    var distNorm = Math.abs(sCenter - vh / 2) / (vh * 0.85);
+    window.__OLOI_STATE__.soloFocus = clamp(1 - distNorm, 0, 1);
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; updateScrollStages(); }); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', updateScrollStages);
+  window.addEventListener('pointermove', onScroll, { passive: true });
+  updateScrollStages();
+
+  // Calculator + 365-Day Dot Matrix
+  var matrixEl = document.getElementById('year-matrix');
+  var dots = [];
+  var frag = document.createDocumentFragment();
+  for (var d = 0; d < 365; d++) {
+    var dotEl = document.createElement('span');
+    dotEl.className = 'day-dot';
+    frag.appendChild(dotEl);
+    dots.push(dotEl);
+  }
+  matrixEl.appendChild(frag);
+
+  var range = document.getElementById('hours');
+  var out = document.getElementById('hours-out');
+  var daysEl = document.getElementById('days');
+  var hoursMonthEl = document.getElementById('hours-month');
+  var decadeShortEl = document.getElementById('decade-short');
+  var lostLabelEl = document.getElementById('lost-label');
+
+  function fmt(n) { return n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); }
+  function updateMath(fromUser) {
+    var h = parseFloat(range.value);
+    var norm = (h - 0.5) / (8 - 0.5);
+    range.style.setProperty('--pct', (norm * 100).toFixed(1) + '%');
+    window.__OLOI_STATE__.stress = norm;
+
+    var lostDays = Math.round(h * 365 / 24);
+    out.textContent = fmt(h) + ' h';
+    daysEl.textContent = lostDays;
+    hoursMonthEl.textContent = Math.round(h * 30) + ' h';
+    var decadeYears = h * 3650 / 24 / 365;
+    decadeShortEl.textContent = fmt(decadeYears) + ' ano' + (decadeYears >= 2 ? 's' : '');
+    lostLabelEl.textContent = lostDays + ' dias no scroll';
+
+    for (var i = 0; i < 365; i++) dots[i].classList.toggle('lost', i < lostDays);
+    if (fromUser) playTone(280 + norm * 320, 0.12, 0.1);
+  }
+  range.addEventListener('input', function () { updateMath(true); });
+  updateMath(false);
+
+  // Scroll reveals
+  if (!reduce && 'IntersectionObserver' in window) {
+    var revObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); revObs.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('[data-reveal]').forEach(function (el) { revObs.observe(el); });
+  } else {
+    document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('in'); });
+  }
+
+  // Autoplay demo videos
+  if ('IntersectionObserver' in window) {
+    var vidObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { var pr = e.target.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        else e.target.pause();
+      });
+    }, { threshold: 0.25 });
+    document.querySelectorAll('.hpanel video').forEach(function (v) { vidObs.observe(v); });
+  }
+
+  // Interactive Preto & Branco toggle
+  var bwToggle = document.getElementById('bw-toggle');
+  var bwPhoto = document.getElementById('bw-photo-wrap');
+  var bwStatus = document.getElementById('bw-status');
+  bwToggle.addEventListener('click', function () {
+    var next = bwToggle.getAttribute('aria-pressed') !== 'true';
+    bwToggle.setAttribute('aria-pressed', String(next));
+    bwPhoto.classList.toggle('mono', next);
+    bwStatus.textContent = next ? 'Modo calmo · P&B' : 'Feed colorido';
+    window.__OLOI_STATE__.bw = next ? 1 : 0;
+    playTone(next ? 330 : 520, 0.22, 0.14);
+  });
+
+  // Founder reel
+  document.querySelectorAll('[data-reel]').forEach(function (r) {
+    var v = r.querySelector('video');
+    r.querySelector('.play').addEventListener('click', function () {
+      r.classList.add('playing'); v.controls = true; v.muted = false;
+      var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
+    });
+    v.addEventListener('ended', function () { r.classList.remove('playing'); v.controls = false; });
+  });
+
+  document.querySelectorAll('a[href="#android"]').forEach(function (a) {
+    a.addEventListener('click', function () { var el = document.getElementById('android'); if (el) el.open = true; });
+  });
+})();
+</script>
+
+<!-- ══ REAL-TIME 3D WEBGL ENGINE: COLORFUL REELS STREAM + SOLO INTERACTIVE 3D OLOI CHRONOMETER ══ -->
+<script type="module">
+import * as THREE from 'three';
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionScale = reduceMotion ? 0.22 : 1.0;
+const canvas = document.getElementById('webgl-canvas');
+
+if (canvas) {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) { renderer = null; }
+
+  if (renderer) {
+    const isMobileGPU = window.innerWidth < 768;
+    const dprCap = isMobileGPU ? 1.5 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x050507, 0.052);
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 60);
+    camera.position.set(0, 0, 9.2);
+
+    // Rich Studio Lighting for the 3D Liquid-Gold Oloi Chronometer
+    const ambient = new THREE.AmbientLight(0xfff1d6, 0.55);
+    scene.add(ambient);
+    const keyLight = new THREE.PointLight(0xffd27d, 48, 25);
+    keyLight.position.set(4.5, 4.2, 5.5);
+    scene.add(keyLight);
+    const rimMagenta = new THREE.PointLight(0xff4d8d, 26, 22);
+    rimMagenta.position.set(-5.2, 2.0, 3.2);
+    scene.add(rimMagenta);
+    const rimCyan = new THREE.PointLight(0x38bdf8, 18, 22);
+    rimCyan.position.set(3.2, -4.5, 3.0);
+    scene.add(rimCyan);
+
+    // ── 1. COLORFUL, UNMISTAKABLE 3D REELS & SHORTS FEED STREAM ──
+    const feedGroup = new THREE.Group();
+    scene.add(feedGroup);
+
+    function makeColorfulReelTexture(palette) {
+      const c = document.createElement('canvas');
+      c.width = 200; c.height = 356;
+      const ctx = c.getContext('2d');
+
+      // Rich colorful glass gradient (Instagram magenta-orange / YouTube crimson / Electric violet)
+      const bg = ctx.createLinearGradient(0, 0, 200, 356);
+      bg.addColorStop(0, palette[0]);
+      bg.addColorStop(0.55, palette[1]);
+      bg.addColorStop(1, palette[2]);
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.roundRect(6, 6, 188, 344, 24); ctx.fill();
+
+      // Specular rim border
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Subtle glossy highlight across top
+      const sheen = ctx.createLinearGradient(0, 0, 140, 140);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.28)');
+      sheen.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = sheen;
+      ctx.beginPath(); ctx.roundRect(8, 8, 184, 160, 22); ctx.fill();
+
+      // Unmistakable Play Triangle in center
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.beginPath();
+      ctx.moveTo(82, 146); ctx.lineTo(126, 174); ctx.lineTo(82, 202); ctx.closePath();
+      ctx.fill();
+
+      // Right-side Reels engagement icons (heart, comment, share)
+      ctx.fillStyle = 'rgba(255,255,255,0.78)';
+      for (let k = 0; k < 3; k++) {
+        ctx.beginPath(); ctx.arc(166, 224 + k * 30, 8, 0, Math.PI * 2); ctx.fill();
+      }
+      // Bottom caption lines + progress bar
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.beginPath(); ctx.roundRect(22, 274, 108, 9, 4); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.42)';
+      ctx.beginPath(); ctx.roundRect(22, 294, 72, 8, 4); ctx.fill();
+      ctx.fillStyle = '#ffe6a6';
+      ctx.beginPath(); ctx.roundRect(22, 326, 156, 4, 2); ctx.fill();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      return tex;
     }
 
-    // Demo loops play only while on screen.
-    function watch(v) {
-      if (!('IntersectionObserver' in window)) return;
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) { var pr = e.target.play(); if (pr && pr.catch) pr.catch(function () {}); }
-          else e.target.pause();
-        });
-      }, { threshold: 0.35 }).observe(v);
-    }
-    document.querySelectorAll('.clip-card video, #demo-video').forEach(watch);
+    const reelPalettes = [
+      ['rgba(225, 48, 108, 0.52)', 'rgba(131, 58, 180, 0.36)', 'rgba(253, 121, 58, 0.42)'], // Instagram Reels
+      ['rgba(255, 54, 54, 0.5)',   'rgba(185, 28, 28, 0.32)',  'rgba(255, 115, 80, 0.38)'], // YouTube Shorts
+      ['rgba(99, 102, 241, 0.48)', 'rgba(236, 72, 153, 0.36)', 'rgba(244, 196, 92, 0.38)'], // Electric feed
+      ['rgba(244, 196, 92, 0.46)', 'rgba(255, 107, 74, 0.36)', 'rgba(168, 85, 247, 0.34)']  // Warm gold-coral
+    ];
+    const reelTextures = reelPalettes.map(makeColorfulReelTexture);
+    const cardGeo = new THREE.PlaneGeometry(1.02, 1.82);
 
-    // "O que tem dentro": switch the demo shown in the phone.
-    var slot = document.getElementById('demo-slot');
-    document.querySelectorAll('.phone-tabs button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        document.querySelectorAll('.phone-tabs button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-        slot.textContent = '';
-        if (b.dataset.kind === 'image') {
-          var img = document.createElement('img');
-          img.src = b.dataset.src;
-          img.alt = 'Tela do Perfil do Oloi';
-          slot.appendChild(img);
-          return;
+    const cards = [];
+    const cardCount = isMobileGPU ? 14 : 26;
+    for (let i = 0; i < cardCount; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        map: reelTextures[i % reelTextures.length],
+        transparent: true,
+        opacity: 0.34 + Math.random() * 0.24,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(cardGeo, mat);
+      const angle = (i / cardCount) * Math.PI * 2 + Math.random() * 0.35;
+      const radius = 3.8 + Math.random() * 4.4;
+      mesh.position.set(
+        Math.cos(angle) * radius,
+        (Math.random() - 0.5) * 16,
+        (Math.random() - 0.5) * 9 - 2.4
+      );
+      mesh.rotation.y = -angle * 0.35 + (Math.random() - 0.5) * 0.4;
+      mesh.rotation.z = (Math.random() - 0.5) * 0.16;
+      mesh.userData = {
+        speed: 0.5 + Math.random() * 0.85,
+        baseX: mesh.position.x,
+        baseZ: mesh.position.z,
+        angle,
+        radius,
+        phase: Math.random() * Math.PI * 2,
+        baseOp: mat.opacity
+      };
+      feedGroup.add(mesh);
+      cards.push(mesh);
+    }
+
+    // ── 2. SOLO 3D HERO PIECE ("FOR THE LOVE OF THE GAME"): SCULPTED LIQUID-GOLD OLOI CHRONOMETER ──
+    // Real PBR brushed gold bezel, dark obsidian dial, glowing 12-hour markers, sapphire crystal dome,
+    // and REAL MOVING HANDS synced to the user's live local time!
+    const chronoHero = new THREE.Group();
+    scene.add(chronoHero);
+
+    const goldMetal = new THREE.MeshPhysicalMaterial({
+      color: 0xf4c45c,
+      metalness: 0.92,
+      roughness: 0.18,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.12
+    });
+    const darkGoldMetal = new THREE.MeshPhysicalMaterial({
+      color: 0xb67b24,
+      metalness: 0.9,
+      roughness: 0.28
+    });
+    const obsidianDial = new THREE.MeshPhysicalMaterial({
+      color: 0x09080c,
+      metalness: 0.35,
+      roughness: 0.16,
+      clearcoat: 0.9
+    });
+    const coralHandMat = new THREE.MeshStandardMaterial({
+      color: 0xff6b4a,
+      emissive: 0xff4b2b,
+      emissiveIntensity: 0.7,
+      metalness: 0.4,
+      roughness: 0.2
+    });
+
+    // Sculpted Gold Case + Bezel
+    const caseRim = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.18, 32, 128), goldMetal);
+    chronoHero.add(caseRim);
+
+    const innerBevel = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.055, 24, 128), darkGoldMetal);
+    innerBevel.position.z = 0.06;
+    chronoHero.add(innerBevel);
+
+    // Solid Obsidian Watch Backing & Dial
+    const dialMesh = new THREE.Mesh(new THREE.CylinderGeometry(1.68, 1.68, 0.24, 96), obsidianDial);
+    dialMesh.rotation.x = Math.PI / 2;
+    dialMesh.position.z = -0.05;
+    chronoHero.add(dialMesh);
+
+    // Crown & Lug Detail on top (like a luxury pocket chronometer)
+    const crownStem = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.36, 24), goldMetal);
+    crownStem.position.set(0, 1.98, 0);
+    chronoHero.add(crownStem);
+    const crownRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.05, 16, 48), goldMetal);
+    crownRing.position.set(0, 2.3, 0);
+    chronoHero.add(crownRing);
+
+    // 12 Sculpted 3D Gold Hour Markers
+    for (let h = 0; h < 12; h++) {
+      const a = (h / 12) * Math.PI * 2;
+      const isMajor = h % 3 === 0;
+      const tick = new THREE.Mesh(
+        new THREE.BoxGeometry(isMajor ? 0.08 : 0.04, isMajor ? 0.26 : 0.14, 0.06),
+        goldMetal
+      );
+      tick.position.set(Math.sin(a) * 1.26, Math.cos(a) * 1.26, 0.09);
+      tick.rotation.z = -a;
+      chronoHero.add(tick);
+    }
+
+    // Live-Time Pivoting Clock Hands (Hour, Minute, Coral Second)
+    const hourPivot = new THREE.Group();
+    hourPivot.position.z = 0.14;
+    const hourHand = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.76, 0.04), goldMetal);
+    hourHand.position.y = 0.3;
+    hourPivot.add(hourHand);
+    chronoHero.add(hourPivot);
+
+    const minPivot = new THREE.Group();
+    minPivot.position.z = 0.18;
+    const minHand = new THREE.Mesh(new THREE.BoxGeometry(0.055, 1.12, 0.035), goldMetal);
+    minHand.position.y = 0.46;
+    minPivot.add(minHand);
+    chronoHero.add(minPivot);
+
+    const secPivot = new THREE.Group();
+    secPivot.position.z = 0.22;
+    const secHand = new THREE.Mesh(new THREE.BoxGeometry(0.025, 1.26, 0.025), coralHandMat);
+    secHand.position.y = 0.48;
+    secPivot.add(secHand);
+    chronoHero.add(secPivot);
+
+    // Center Gold Pinion Cap
+    const centerCap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 24), goldMetal);
+    centerCap.position.z = 0.22;
+    chronoHero.add(centerCap);
+
+    // Floating Gyroscopic Energy Rings around the Solo 3D Chronometer
+    const gyro1 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.28, 0.014, 16, 140),
+      new THREE.MeshBasicMaterial({ color: 0xf4c45c, transparent: true, opacity: 0.55 })
+    );
+    chronoHero.add(gyro1);
+
+    const gyro2 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.62, 0.01, 16, 140),
+      new THREE.MeshBasicMaterial({ color: 0xff6b4a, transparent: true, opacity: 0.4 })
+    );
+    chronoHero.add(gyro2);
+
+    // Start hidden/scaled down until user reaches the Solo 3D Stage!
+    chronoHero.scale.setScalar(0.001);
+
+    // ── 3. Colorful & Golden Ambient Dust Motes ──
+    const pCount = isMobileGPU ? 360 : 900;
+    const pPos = new Float32Array(pCount * 3);
+    const pScale = new Float32Array(pCount);
+    const pSeed = new Float32Array(pCount);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 18;
+      pPos[i * 3 + 1] = (Math.random() - 0.5) * 14;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 12 - 1;
+      pScale[i] = 0.6 + Math.random() * 2.2;
+      pSeed[i] = Math.random() * 6.2831;
+    }
+    const pGeo = new THREE.BufferGeometry();
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    pGeo.setAttribute('aScale', new THREE.BufferAttribute(pScale, 1));
+    pGeo.setAttribute('aSeed', new THREE.BufferAttribute(pSeed, 1));
+
+    const pMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+        uBw: { value: 0 },
+        uBurst: { value: 0 }
+      },
+      vertexShader: `
+        attribute float aScale; attribute float aSeed;
+        uniform float uTime; uniform float uPixelRatio; uniform float uBurst;
+        varying float vAlpha; varying float vSeed;
+        void main() {
+          vSeed = aSeed;
+          vec3 p = position;
+          p.y += sin(uTime * 0.45 + aSeed) * 0.3;
+          p += normalize(p + 0.001) * uBurst * 2.4;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_PointSize = aScale * (13.0 + uBurst * 10.0) * uPixelRatio * (1.0 / -mv.z);
+          vAlpha = smoothstep(16.0, 2.0, -mv.z) * (0.3 + 0.45 * sin(uTime + aSeed));
+          gl_Position = projectionMatrix * mv;
         }
-        var v = document.createElement('video');
-        v.src = b.dataset.src;
-        v.poster = b.dataset.poster || '';
-        v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
-        slot.appendChild(v);
-        var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
-      });
+      `,
+      fragmentShader: `
+        uniform float uBw;
+        varying float vAlpha; varying float vSeed;
+        void main() {
+          float d = length(gl_PointCoord - vec2(0.5));
+          if (d > 0.5) discard;
+          float g = pow(1.0 - d * 2.0, 2.1);
+          vec3 gold = vec3(1.0, 0.84, 0.46);
+          vec3 magenta = vec3(0.95, 0.32, 0.55);
+          vec3 coral = vec3(1.0, 0.45, 0.3);
+          vec3 col = mix(gold, mix(coral, magenta, step(4.5, vSeed)), step(3.4, vSeed) * 0.6);
+          float luma = dot(col, vec3(0.299, 0.587, 0.114));
+          col = mix(col, vec3(luma), uBw * 0.92);
+          gl_FragColor = vec4(col, g * vAlpha * 0.88);
+        }
+      `,
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+    });
+    const particles = new THREE.Points(pGeo, pMat);
+    scene.add(particles);
+
+    const targetMouse = new THREE.Vector2(0, 0);
+    const curMouse = new THREE.Vector2(0, 0);
+    let smoothScroll = 0, smoothStress = 0.35, smoothBw = 0, smoothSolo = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      targetMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      pMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
     });
 
-    // Founder video: plays with sound after a tap.
-    document.querySelectorAll('[data-reel]').forEach(function (r) {
-      var v = r.querySelector('video');
-      r.querySelector('.play').addEventListener('click', function () {
-        r.classList.add('playing');
-        v.controls = true;
-        v.muted = false;
-        var pr = v.play(); if (pr && pr.catch) pr.catch(function () {});
-      });
-      v.addEventListener('ended', function () { r.classList.remove('playing'); v.controls = false; });
-    });
-  })();
+    const clock = new THREE.Clock();
+    let hidden = false;
+    document.addEventListener('visibilitychange', () => { hidden = document.hidden; });
+
+    function tick() {
+      requestAnimationFrame(tick);
+      if (hidden) return;
+
+      const dt = Math.min(clock.getDelta(), 0.05) * motionScale;
+      const elapsed = clock.getElapsedTime() * motionScale;
+      const st = window.__OLOI_STATE__;
+
+      smoothScroll += (st.scroll - smoothScroll) * 0.06;
+      smoothStress += (st.stress - smoothStress) * 0.08;
+      smoothBw += (st.bw - smoothBw) * 0.08;
+      smoothSolo += (st.soloFocus - smoothSolo) * 0.075;
+      st.burst *= 0.92;
+
+      curMouse.x += (targetMouse.x - curMouse.x) * 0.06;
+      curMouse.y += (targetMouse.y - curMouse.y) * 0.06;
+
+      pMat.uniforms.uTime.value = elapsed;
+      pMat.uniforms.uBw.value = smoothBw;
+      pMat.uniforms.uBurst.value = st.burst;
+
+      // Colorful Reels stream drifts upward — shatters outward on 3D Pulse!
+      const streamSpeed = 0.55 + smoothStress * 2.8;
+      for (let i = 0; i < cards.length; i++) {
+        const m = cards[i];
+        m.position.y += dt * m.userData.speed * streamSpeed;
+        if (m.position.y > 8.5) m.position.y = -8.5;
+        const burstPush = 1 + st.burst * 1.4;
+        m.position.x = (m.userData.baseX + Math.sin(elapsed * 0.5 + m.userData.phase) * 0.18) * burstPush;
+        m.position.z = m.userData.baseZ - st.burst * 2.5;
+        // Fade Reels cards away cleanly during the Solo 3D Chronometer moment!
+        const soloFade = 1 - smoothSolo * 0.82;
+        m.material.opacity = m.userData.baseOp * soloFade;
+      }
+
+      // Sync real local time to the 3D Oloi Chronometer hands!
+      const now = new Date();
+      const s = now.getSeconds() + now.getMilliseconds() / 1000;
+      const min = now.getMinutes() + s / 60;
+      const hr = (now.getHours() % 12) + min / 60;
+      secPivot.rotation.z = -(s / 60) * Math.PI * 2;
+      minPivot.rotation.z = -(min / 60) * Math.PI * 2;
+      hourPivot.rotation.z = -(hr / 12) * Math.PI * 2;
+
+      // Solo 3D Oloi Chronometer emerges dramatically when scrolling into #tempo-3d!
+      const isNarrow = window.innerWidth < 760;
+      const targetScale = smoothSolo > 0.02 ? smoothSolo * (isNarrow ? 0.68 : 1.24) + st.burst * 0.14 : 0.0001;
+      chronoHero.scale.setScalar(targetScale);
+      chronoHero.position.set(0, isNarrow ? -0.15 : -0.1, 1.2);
+      chronoHero.rotation.y = elapsed * 0.25 + curMouse.x * 0.45 + st.dragRotY;
+      chronoHero.rotation.x = Math.sin(elapsed * 0.35) * 0.12 - curMouse.y * 0.35 + st.dragRotX;
+
+      gyro1.rotation.x = elapsed * 0.55 + st.burst * 2.5;
+      gyro1.rotation.y = elapsed * 0.35;
+      gyro2.rotation.y = -elapsed * 0.48 - st.burst * 2.2;
+      gyro2.rotation.x = 0.9 + Math.sin(elapsed * 0.4) * 0.3;
+
+      // Studio lights dance gently with cursor
+      keyLight.position.x = 4.2 + curMouse.x * 3.0;
+      keyLight.position.y = 3.8 + curMouse.y * 2.8;
+
+      camera.position.x = curMouse.x * 0.55;
+      camera.position.y = curMouse.y * 0.4;
+      camera.position.z = 9.2 - smoothSolo * 1.4;
+      camera.lookAt(0, 0, 0);
+
+      particles.rotation.y = elapsed * 0.025 + curMouse.x * 0.09;
+
+      renderer.render(scene, camera);
+    }
+    tick();
+  }
+}
 </script>
 </body>
 </html>
